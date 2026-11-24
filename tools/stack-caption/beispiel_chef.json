@@ -1,0 +1,19 @@
+{"blocks": [
+  {"out": 2.15, "lines": [
+    [["Ich", 0.20], ["möchte", 0.60]],
+    [["sofort", 0.90], ["mit", 1.20], ["dem", 1.40]],
+    [["Chef", 1.50, "accent"], ["sprechen.", 1.70]]
+  ]},
+  {"out": 3.42, "lines": [
+    [["Wieso?", 2.30, "accent", "left"]],
+    [["Was", 2.90, "right"], ["gibt’s", 3.00, "right"], ["denn?", 3.30, "right"]]
+  ]},
+  {"out": 4.38, "lines": [
+    [["Sind", 3.60], ["Sie", 3.80]],
+    [["der", 4.00], ["Chef?", 4.10, "accent"]]
+  ]},
+  {"out": 6.45, "lines": [
+    [["Nee,", 4.50], ["bin", 4.80], ["nur", 4.90]],
+    [["neugierig.", 5.00, "accent"]]
+  ]}
+]}
