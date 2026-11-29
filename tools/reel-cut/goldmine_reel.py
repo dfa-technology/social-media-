@@ -1,69 +1,46 @@
 #!/usr/bin/env python3
-"""Goldmine-Reel (Laptop-Scroll-Demo im Stil des Inspo-Reels).
+"""Goldmine-Reel v2 – Laptop-Scroll-Demo, Reihenfolge wie Reel-Schnitt 1/2.
 
-Schneidet aus 1080x1920-Proxys der Rohclips + "Reel-Schnitt2" ein ~55 s Reel:
-schnelle Schnitte (1-2 s), wechselnde Handkamera-Winkel, Serif-Hook oben
-(Instrument Serif, Akzent kursiv) und ein Loop zurueck zum ersten Bild.
+Logik: Die Website wird von oben nach unten gezeigt. Sobald beim Scrollen ein
+Produkt erscheint (Barren, Diamanten, Ring), wird auf dessen eigene
+Praesentations-Aufnahme geschnitten. Rohclips werden vorher mit stabilize.py
+beruhigt; Scroll-Passagen, die nur in Reel-Schnitt2 existieren, kommen von dort.
+Look wie im Inspo: Serif-Hook oben, Winkelwechsel am Anfang, ruhiges Material.
 
 Aufruf:
-  python3 goldmine_reel.py --src DIR --fonts DIR --out reel.mp4
-  DIR muss IMG_62xx.mp4 (Proxys, 1080x1920/30fps) und schnitt2.mov enthalten.
+  python3 goldmine_reel.py --stab DIR --schnitt2 schnitt2.mov --fonts DIR --out reel.mp4
 """
 import argparse, os, subprocess
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1080, 1920, 60
+F = 1 / 60  # ein Frame
 
-# (Quelle, Start s, Dauer s, Notiz)
+# (Quelle, Start s in Quelle, Dauer s in Quelle, Tempo, Notiz)
+# Quelle "s2" = Reel-Schnitt2, sonst stabilisierter Clip (Start relativ zum
+# stabilisierten Ausschnitt, siehe Kommentar mit Original-Zeit).
 SHOTS = [
-    # Hook – Hero aus mehreren Winkeln
-    ("IMG_6292", 0.0, 1.4, "Hero"),
-    ("IMG_6264", 1.0, 0.9, "Hero Winkel 2"),
-    ("IMG_6292", 2.4, 1.2, "DIE GOLDMINE Overlay"),
-    ("IMG_6293", 2.8, 1.6, "Hero baut sich auf"),
-    ("IMG_6290", 0.5, 1.4, "Hero schraeg"),
-    # Scroll durch die hellen Sektionen
-    ("IMG_6290", 4.2, 1.8, "Scroll in Weiss"),
-    ("IMG_6286", 7.0, 1.6, "Gold und Silber"),
-    ("IMG_6293", 18.5, 1.6, "Ihr Stueck"),
-    ("IMG_6294", 6.8, 1.4, "Leistungsliste"),
-    ("IMG_6290", 8.0, 1.6, "Besondere Stuecke"),
-    ("IMG_6286", 11.8, 1.5, "Galerie"),
-    ("IMG_6294", 10.0, 1.8, "Unsere Welt"),
-    # Produktwelt (dunkel)
-    ("schnitt2", 10.6, 2.2, "Goldschmuck"),
-    ("schnitt2", 15.2, 2.0, "Silberbesteck"),
-    ("IMG_6279", 0.3, 2.0, "Barren dreht"),
-    ("IMG_6287", 2.0, 1.5, "Barren Winkel 2"),
-    ("IMG_6281", 0.5, 2.0, "Diamanten"),
-    ("schnitt2", 30.6, 2.4, "Luxusuhren"),
-    ("IMG_6280", 2.5, 2.2, "Ring"),
-    ("schnitt2", 36.0, 1.5, "Ring Winkel 2"),
-    # Rest der Seite
-    ("schnitt2", 39.4, 2.4, "Alles in Bewegung"),
-    ("schnitt2", 42.4, 1.8, "Ein Ring. Ihre Idee"),
-    ("schnitt2", 44.3, 1.6, "So funktioniert der Ankauf"),
-    ("schnitt2", 45.7, 1.8, "Die Goldmine in Rodgau"),
-    ("schnitt2", 47.5, 2.2, "Kundenstimmen"),
-    ("schnitt2", 49.9, 1.6, "Ihre Anfrage"),
-    ("schnitt2", 51.6, 1.6, "Haeufige Fragen"),
-    ("schnitt2", 54.5, 1.5, "Footer"),
-    # Outro + Loop
-    ("IMG_6264", 4.0, 1.1, "DIE GOLDMINE Splash"),
-    ("IMG_6264", 6.0, 2.0, "Hero + CTA"),
-    ("IMG_6286", 0.5, 2.0, "Hero + CTA"),
-    ("IMG_6292", 0.0, 1.6, "Loop zum Anfang"),
+    ("IMG_6288", 0.05, 0.55, 1.0, "Splash DIE GOLDMINE (orig 3.45-4.0)"),
+    ("IMG_6288", 0.60, 1.60, 2.5, "Lade-Animation, Speed-Ramp (orig 4.0-5.6)"),
+    ("IMG_6288", 2.20, 1.30, 1.0, "Hero erscheint (orig 5.6-6.9)"),
+    ("IMG_6290", 0.10, 4.60, 1.0, "Winkelwechsel, Scroll bis Leistungen (orig 4.0-8.6)"),
+    ("IMG_6294", 0.10, 2.10, 1.0, "Besondere Stuecke -> Unsere Welt (orig 8.4-10.5)"),
+    ("s2", 10.6 + F, 10.35 - 2 * F, 1.0, "Goldschmuck -> Silber -> Barren (Scroll)"),
+    ("IMG_6287", 0.10, 3.50, 1.0, "Barren-Praesentation (orig 0.8-4.3)"),
+    ("IMG_6279", 0.10, 2.00, 1.0, "Barren zweiter Winkel (orig 0.3-2.3)"),
+    ("s2", 24.55 + F, 1.0 - 2 * F, 1.0, "Scroll zu den Diamanten"),
+    ("IMG_6281", 0.10, 4.70, 1.0, "Diamanten-Praesentation (orig 0.9-5.6)"),
+    ("s2", 30.35 + F, 4.95 - 2 * F, 1.0, "Luxusuhren -> Schmuck & Gravuren (Scroll)"),
+    ("IMG_6280", 0.10, 4.30, 1.0, "Ring-Praesentation (orig 0.1-4.4)"),
+    ("s2", 39.7167 + F, 16.85, 1.0, "Alles in Bewegung bis Footer (Scroll)"),
 ]
 
-# Texte: (Start, Ende, [Zeilen]); Zeile = Liste aus (Text, kursiv?)
-TEXTS = [
-    (0.0, 3.5, [[("POV: Deine Website ist", False)],
-                [("endlich ", False), ("Gold wert.", True)]]),
-]
+HOOK = [[("POV: Deine Website ist", False)], [("endlich ", False), ("Gold wert.", True)]]
+CTA = [[("Bereit für eine Website,", False)], [("die ", False), ("Gold wert", True), (" ist?", False)]]
 
 
-def total_len():
-    return sum(s[2] for s in SHOTS)
+def out_len(s):
+    return s[2] / s[3]
 
 
 def render_text(lines, fonts, path):
@@ -71,85 +48,62 @@ def render_text(lines, fonts, path):
     ita = ImageFont.truetype(os.path.join(fonts, "InstrumentSerif-italic.ttf"), 88)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    lh, y = 92, int(H * 0.135)
+    y = int(H * 0.135)
     for line in lines:
-        widths = [d.textlength(t, font=ita if it else reg) for t, it in line]
-        x = (W - sum(widths)) / 2
-        for (t, it), w in zip(line, widths):
+        ws = [d.textlength(t, font=ita if it else reg) for t, it in line]
+        x = (W - sum(ws)) / 2
+        for (t, it), w in zip(line, ws):
             d.text((x, y), t, font=ita if it else reg, fill=(255, 255, 255, 255))
             x += w
-        y += lh
-    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    shadow.putalpha(img.split()[3].point(lambda a: int(a * 0.55)))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(10))
-    out = Image.alpha_composite(shadow, img)
-    out.save(path)
+        y += 92
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sh.putalpha(img.split()[3].point(lambda a: int(a * 0.55)))
+    sh = sh.filter(ImageFilter.GaussianBlur(10))
+    Image.alpha_composite(sh, img).save(path)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", required=True)
+    ap.add_argument("--stab", required=True)
+    ap.add_argument("--schnitt2", required=True)
     ap.add_argument("--fonts", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--cta", action="append", default=[],
-                    help="optionaler End-Text 'Zeile1|Zeile2' (Teil in *..* = kursiv)")
     a = ap.parse_args()
 
-    texts = list(TEXTS)
-    T = total_len()
-    for c in a.cta:
-        lines = []
-        for raw in c.split("|"):
-            parts, it = [], False
-            for i, seg in enumerate(raw.split("*")):
-                if seg:
-                    parts.append((seg, i % 2 == 1))
-            lines.append(parts)
-        texts.append((T - 5.6, T - 1.6, lines))
+    T = sum(out_len(s) for s in SHOTS)
+    texts = [(0.0, 3.0, HOOK), (T - 3.6, T, CTA)]
 
-    # jeder Shot = eigener Input mit schnellem Seek
-    inputs = []
-    for name, ss, dur, _ in SHOTS:
-        f = "schnitt2.mov" if name == "schnitt2" else name + ".mp4"
-        inputs += ["-ss", f"{ss}", "-t", f"{dur + 0.2}", "-i", os.path.join(a.src, f)]
-    n_vid = len(SHOTS)
-    pngs = []
-    for i, (_, _, lines) in enumerate(texts):
-        p = os.path.join(os.path.dirname(os.path.abspath(a.out)), f"_text{i}.png")
-        render_text(lines, a.fonts, p)
-        pngs.append(p)
-        inputs += ["-loop", "1", "-framerate", str(FPS), "-i", p]
-
-    fc, labels = [], []
-    for k, (name, ss, dur, _) in enumerate(SHOTS):
-        fc.append(
-            f"[{k}:v]trim=duration={dur},setpts=PTS-STARTPTS,"
-            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-            f"fps={FPS},format=yuv420p[s{k}]")
+    inputs, fc, labels = [], [], []
+    for k, (src, ss, dur, sp, _) in enumerate(SHOTS):
+        path = a.schnitt2 if src == "s2" else os.path.join(a.stab, src + ".mp4")
+        inputs += ["-ss", f"{ss:.4f}", "-t", f"{dur + 0.1:.4f}", "-i", path]
+        fc.append(f"[{k}:v]trim=duration={dur:.4f},setpts=(PTS-STARTPTS)/{sp},"
+                  f"scale={W}:{H},fps={FPS},setsar=1,format=yuv420p[s{k}]")
         labels.append(f"[s{k}]")
     fc.append("".join(labels) + f"concat=n={len(SHOTS)}:v=1:a=0[cat]")
-    # Look: etwas mehr Kontrast, warm, Vignette – wie im Inspo
-    fc.append("[cat]eq=contrast=1.08:saturation=1.08:gamma=0.97,"
-              "colorbalance=rs=0.03:bs=-0.03:rm=0.02:bm=-0.02,"
-              "vignette=PI/5[g]")
-    last = "g"
-    for i, (t0, t1, _) in enumerate(texts):
-        fi = n_vid + i
-        fc.append(f"[{fi}:v]format=rgba,trim=duration={T},"
-                  f"fade=t=in:st={t0}:d=0.15:alpha=1,"
-                  f"fade=t=out:st={t1 - 0.15}:d=0.15:alpha=1[t{i}]")
-        fc.append(f"[{last}][t{i}]overlay=0:0:enable='between(t,{t0},{t1})'[o{i}]")
+    fc.append("[cat]eq=contrast=1.05:saturation=1.05,"
+              "colorbalance=rs=0.02:bs=-0.02,vignette=PI/6[g]")
+    last, pngs = "g", []
+    base = os.path.dirname(os.path.abspath(a.out))
+    for i, (t0, t1, lines) in enumerate(texts):
+        p = os.path.join(base, f"_text{i}.png")
+        render_text(lines, a.fonts, p)
+        pngs.append(p)
+        fi = len(SHOTS) + i
+        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{T:.3f}", "-i", p]
+        fc.append(f"[{fi}:v]format=rgba,fade=t=in:st={t0}:d=0.2:alpha=1,"
+                  f"fade=t=out:st={t1 - 0.2:.3f}:d=0.2:alpha=1[t{i}]")
+        fc.append(f"[{last}][t{i}]overlay=0:0:enable='between(t,{t0},{t1:.3f})'[o{i}]")
         last = f"o{i}"
     fc.append(f"[{last}]format=yuv420p[vout]")
-
+    ai = len(SHOTS) + len(texts)
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs,
-           "-f", "lavfi", "-t", f"{T}", "-i", "anullsrc=r=48000:cl=stereo",
-           "-filter_complex", ";".join(fc),
-           "-map", "[vout]", "-map", f"{n_vid + len(pngs)}:a",
-           "-t", f"{T}", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+           "-f", "lavfi", "-t", f"{T:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
+           "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{ai}:a",
+           "-t", f"{T:.3f}", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
            "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(FPS),
            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", a.out]
-    print(f"Laenge: {T:.1f}s, {len(SHOTS)} Shots")
+    print(f"Laenge: {T:.2f}s, {len(SHOTS)} Shots")
     subprocess.run(cmd, check=True)
     for p in pngs:
         os.remove(p)
