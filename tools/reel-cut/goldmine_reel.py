@@ -14,6 +14,11 @@ import argparse, os, subprocess
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 60
+# iPhone-HDR (HLG/BT.2020) korrekt nach SDR (BT.709) – sonst grau und farblos
+HDR2SDR = ("zscale=tin=arib-std-b67:pin=bt2020:min=2020_ncl:rin=limited:t=linear:npl=100,"
+           "format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
+BAR_IN, BAR_OUT = 0.12, 6.08  # stab-Zeit in IMG_6279 (per Phasenvergleich bestimmt)
 F = 1 / 60  # ein Frame
 
 # (Quelle, Start s in Quelle, Dauer s in Quelle, Tempo, Notiz)
@@ -24,14 +29,14 @@ F = 1 / 60  # ein Frame
 SHOTS = [
     ("IMG_6288", 0.10, 0.50, 1.0, "Splash DIE GOLDMINE (orig 3.5-4.0, nach Text-Einblendung)"),
     ("IMG_6288", 0.60, 1.62, 3.0, "Lade-Animation, Speed-Ramp 3x = gleichmaessige Frameschritte (orig 4.0-5.6)"),
-    ("IMG_6288", 2.22, 1.28, 1.0, "Hero + Zoom auf Ueberschrift (orig 5.6-6.9)"),
+    ("IMG_6288", 2.22, 1.28, 1.0, "Hero, ohne Zoom (orig 5.6-6.9)"),
     ("IMG_6290", 0.10, 6.60, 1.0, "ein Winkel: Scroll bis Unsere Welt (orig 4.0-10.6)"),
     ("s2", 10.5833 + 2 * F, 10.35 - 4 * F, 1.0, "Goldschmuck -> Silber -> Barren steht aufrecht"),
-    # Barren-Video der Website loopt (5,2 s): aufrecht -> Ueberblendung -> liegend -> Drehung.
-    # Beide Schnitte liegen exakt auf dem Loop-Neustart (stab rel 0.583 und 5.8), so ist
-    # keine Ueberblendung im Bild: Scroll endet aufrecht, Praesentation startet liegend,
-    # endet aufrecht, Scroll geht liegend weiter – genau wie die Website selbst.
-    ("IMG_6279", 0.617, 5.167, 1.0, "Barren-Praesentation, ein voller Loop"),
+    # Barren wie beim Ring als Match-Cut: Einstieg in IMG_6279 in exakt derselben
+    # aufrechten Stellung wie am Ende des Scrolls, Animation laeuft natuerlich weiter
+    # (inkl. der Website-eigenen Ueberblendung), Ausstieg in exakt derselben liegenden
+    # Stellung, mit der der Scroll zu den Diamanten beginnt.
+    ("IMG_6279", BAR_IN, BAR_OUT - BAR_IN, 1.0, "Barren-Praesentation, Match-Cut rein und raus"),
     ("s2", 24.5333 + 2 * F, 1.0 - 4 * F, 1.0, "Scroll zu den Diamanten"),
     # Diamant-Video loopt alle 5,23 s; Einstieg bei gleicher Loop-Phase (orig 1.15),
     # Ausstieg bei orig 3.9 (gleiche Lage wie beim Weiterscrollen) + Zoom
@@ -84,15 +89,15 @@ def main():
     inputs, fc, labels = [], [], []
     for k, (src, ss, dur, sp, _) in enumerate(SHOTS):
         path = a.schnitt2 if src == "s2" else os.path.join(a.stab, src + ".mp4")
+        tm = HDR2SDR if src == "s2" else ""  # Reel-Schnitt2 ist iPhone-HDR
         inputs += ["-ss", f"{ss:.4f}", "-t", f"{dur + 0.2:.4f}", "-i", path]
         step = int(sp)  # Speed-Ramp nur in ganzzahligen Schritten (gleichmaessig)
         sel = f"select='not(mod(n\\,{step}))'," if step > 1 else ""
-        fc.append(f"[{k}:v]trim=end_frame={nfr[k]},{sel}setpts=N/({FPS}*TB),"
+        fc.append(f"[{k}:v]{tm}trim=end_frame={nfr[k]},{sel}setpts=N/({FPS}*TB),"
                   f"scale={W}:{H},setsar=1,format=yuv420p[s{k}]")
         labels.append(f"[s{k}]")
     fc.append("".join(labels) + f"concat=n={len(SHOTS)}:v=1:a=0[cat]")
-    fc.append("[cat]eq=contrast=1.05:saturation=1.05,"
-              "colorbalance=rs=0.02:bs=-0.02,vignette=PI/6[g]")
+    fc.append("[cat]vignette=PI/7[g]")
     last, pngs = "g", []
     base = os.path.dirname(os.path.abspath(a.out))
     for i, (t0, t1, lines) in enumerate(texts):
@@ -112,6 +117,8 @@ def main():
            "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{ai}:a",
            "-t", f"{T:.3f}", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
            "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(FPS),
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+           "-color_range", "tv",
            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", a.out]
     print(f"Laenge: {T:.2f}s, {len(SHOTS)} Shots")
     subprocess.run(cmd, check=True)

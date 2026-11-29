@@ -15,10 +15,17 @@ W, H, FPS = 1080, 1920, 60
 AW, AH = 360, 640
 
 
+# iPhone-HDR (HLG/BT.2020) korrekt nach SDR (BT.709) – sonst grau und farblos
+HDR2SDR = ("zscale=tin=arib-std-b67:pin=bt2020:min=2020_ncl:rin=limited:t=linear:npl=100,"
+           "format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=tv,")
+
+
 def ffread(path, ss, dur, w, h, pix):
     ch = 1 if pix == "gray" else 3
+    tm = HDR2SDR if pix != "gray" else ""
     cmd = ["ffmpeg", "-v", "error", "-ss", f"{ss}", "-t", f"{dur}", "-i", path,
-           "-vf", f"scale={w}:{h}:flags=area", "-fps_mode", "passthrough",
+           "-vf", f"{tm}scale={w}:{h}:flags=area", "-fps_mode", "passthrough",
            "-f", "rawvideo",
            "-pix_fmt", pix, "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
@@ -97,7 +104,9 @@ def main():
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
-         "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", a.out],
+         "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p",
+         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+         "-color_range", "tv", a.out],
         stdin=subprocess.PIPE)
     maxc = 0.0
     for i, fr in enumerate(ffread(a.inp, a.ss, a.dur, bw, bh, "rgb24")):
