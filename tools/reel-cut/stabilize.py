@@ -18,7 +18,8 @@ AW, AH = 360, 640
 def ffread(path, ss, dur, w, h, pix):
     ch = 1 if pix == "gray" else 3
     cmd = ["ffmpeg", "-v", "error", "-ss", f"{ss}", "-t", f"{dur}", "-i", path,
-           "-vf", f"scale={w}:{h}:flags=area,fps={FPS}", "-f", "rawvideo",
+           "-vf", f"scale={w}:{h}:flags=area", "-fps_mode", "passthrough",
+           "-f", "rawvideo",
            "-pix_fmt", pix, "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     n = w * h * ch
@@ -70,15 +71,29 @@ def main():
     ap.add_argument("dur", type=float); ap.add_argument("out")
     ap.add_argument("--zoom", type=float, default=1.08)
     ap.add_argument("--sigma", type=float, default=60, help="Glaettung in Frames")
+    ap.add_argument("--zoomin", default=None,
+                    help="sauberer Zoom aus 4K: 't0,t1,faktor,fx,fy' (Zeit relativ zum "
+                         "Ausschnitt, Fokuspunkt fx/fy als Anteil des Ausgabebilds)")
     a = ap.parse_args()
+    zk = [float(v) for v in a.zoomin.split(",")] if a.zoomin else None
 
     d = measure(a.inp, a.ss, a.dur)
     traj = np.vstack([np.zeros(3), np.cumsum(d, axis=0)])
     sm = np.column_stack([smooth(traj[:, i], a.sigma) for i in range(3)])
     corr = sm - traj                       # Korrektur pro Frame (Analyse-px)
 
-    bw, bh = int(round(W * a.zoom / 2) * 2), int(round(H * a.zoom / 2) * 2)
+    zmax = zk[2] if zk else 1.0
+    bw, bh = int(round(W * a.zoom * zmax / 2) * 2), int(round(H * a.zoom * zmax / 2) * 2)
     k = bw / AW
+    base_w, base_h = bw / a.zoom, bh / a.zoom       # sichtbarer Bereich ohne Extra-Zoom
+
+    def zoom_at(t):
+        if not zk:
+            return 1.0
+        t0, t1, z = zk[:3]
+        u = min(max((t - t0) / (t1 - t0), 0.0), 1.0)
+        u = u * u * u * (u * (6 * u - 15) + 10)     # weiches Ein-/Ausblenden
+        return 1.0 + (z - 1.0) * u
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
@@ -93,8 +108,18 @@ def main():
         M[1, 2] += cy * k
         st = cv2.warpAffine(fr, M, (bw, bh), flags=cv2.INTER_CUBIC,
                             borderMode=cv2.BORDER_REFLECT)
-        x0, y0 = (bw - W) // 2, (bh - H) // 2
-        enc.stdin.write(np.ascontiguousarray(st[y0:y0 + H, x0:x0 + W]).tobytes())
+        z = zoom_at(i / FPS)
+        bx0, by0 = (bw - base_w) / 2, (bh - base_h) / 2
+        fx, fy = (zk[3], zk[4]) if zk else (0.5, 0.5)
+        cw, chh = base_w / z, base_h / z
+        x0 = bx0 + fx * base_w - fx * cw            # Fokuspunkt bleibt stehen
+        y0 = by0 + fy * base_h - fy * chh
+        if abs(cw - W) < 0.5 and abs(chh - H) < 0.5 and x0 == int(x0) and y0 == int(y0):
+            out = st[int(y0):int(y0) + H, int(x0):int(x0) + W]
+        else:
+            M2 = np.array([[W / cw, 0, -x0 * W / cw], [0, H / chh, -y0 * H / chh]])
+            out = cv2.warpAffine(st, M2, (W, H), flags=cv2.INTER_CUBIC)
+        enc.stdin.write(np.ascontiguousarray(out).tobytes())
     enc.stdin.close()
     enc.wait()
     rest = np.hypot(*(np.diff(sm[:, :2], axis=0) * k).T)

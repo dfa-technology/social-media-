@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Goldmine-Reel v2 – Laptop-Scroll-Demo, Reihenfolge wie Reel-Schnitt 1/2.
+"""Goldmine-Reel v3 – Laptop-Scroll-Demo, Reihenfolge wie Reel-Schnitt 1/2.
 
 Logik: Die Website wird von oben nach unten gezeigt. Sobald beim Scrollen ein
 Produkt erscheint (Barren, Diamanten, Ring), wird auf dessen eigene
@@ -17,22 +17,28 @@ W, H, FPS = 1080, 1920, 60
 F = 1 / 60  # ein Frame
 
 # (Quelle, Start s in Quelle, Dauer s in Quelle, Tempo, Notiz)
+# Schnittkanten von Reel-Schnitt2 in ffmpeg-Zeit: 10.583, 20.933, 24.533, 25.533,
+# 30.333, 35.30, 39.70 – je 2 Frames Abstand, damit kein Fremdframe mitrutscht.
 # Quelle "s2" = Reel-Schnitt2, sonst stabilisierter Clip (Start relativ zum
 # stabilisierten Ausschnitt, siehe Kommentar mit Original-Zeit).
 SHOTS = [
-    ("IMG_6288", 0.05, 0.55, 1.0, "Splash DIE GOLDMINE (orig 3.45-4.0)"),
-    ("IMG_6288", 0.60, 1.60, 2.5, "Lade-Animation, Speed-Ramp (orig 4.0-5.6)"),
-    ("IMG_6288", 2.20, 1.30, 1.0, "Hero erscheint (orig 5.6-6.9)"),
-    ("IMG_6290", 0.10, 4.60, 1.0, "Winkelwechsel, Scroll bis Leistungen (orig 4.0-8.6)"),
-    ("IMG_6294", 0.10, 2.10, 1.0, "Besondere Stuecke -> Unsere Welt (orig 8.4-10.5)"),
-    ("s2", 10.6 + F, 10.35 - 2 * F, 1.0, "Goldschmuck -> Silber -> Barren (Scroll)"),
-    ("IMG_6287", 0.10, 3.50, 1.0, "Barren-Praesentation (orig 0.8-4.3)"),
-    ("IMG_6279", 0.10, 2.00, 1.0, "Barren zweiter Winkel (orig 0.3-2.3)"),
-    ("s2", 24.55 + F, 1.0 - 2 * F, 1.0, "Scroll zu den Diamanten"),
-    ("IMG_6281", 0.10, 4.70, 1.0, "Diamanten-Praesentation (orig 0.9-5.6)"),
-    ("s2", 30.35 + F, 4.95 - 2 * F, 1.0, "Luxusuhren -> Schmuck & Gravuren (Scroll)"),
+    ("IMG_6288", 0.10, 0.50, 1.0, "Splash DIE GOLDMINE (orig 3.5-4.0, nach Text-Einblendung)"),
+    ("IMG_6288", 0.60, 1.62, 3.0, "Lade-Animation, Speed-Ramp 3x = gleichmaessige Frameschritte (orig 4.0-5.6)"),
+    ("IMG_6288", 2.22, 1.28, 1.0, "Hero + Zoom auf Ueberschrift (orig 5.6-6.9)"),
+    ("IMG_6290", 0.10, 6.60, 1.0, "ein Winkel: Scroll bis Unsere Welt (orig 4.0-10.6)"),
+    ("s2", 10.5833 + 2 * F, 10.35 - 4 * F, 1.0, "Goldschmuck -> Silber -> Barren steht aufrecht"),
+    # Barren-Video der Website loopt (5,2 s): aufrecht -> Ueberblendung -> liegend -> Drehung.
+    # Beide Schnitte liegen exakt auf dem Loop-Neustart (stab rel 0.583 und 5.8), so ist
+    # keine Ueberblendung im Bild: Scroll endet aufrecht, Praesentation startet liegend,
+    # endet aufrecht, Scroll geht liegend weiter – genau wie die Website selbst.
+    ("IMG_6279", 0.617, 5.167, 1.0, "Barren-Praesentation, ein voller Loop"),
+    ("s2", 24.5333 + 2 * F, 1.0 - 4 * F, 1.0, "Scroll zu den Diamanten"),
+    # Diamant-Video loopt alle 5,23 s; Einstieg bei gleicher Loop-Phase (orig 1.15),
+    # Ausstieg bei orig 3.9 (gleiche Lage wie beim Weiterscrollen) + Zoom
+    ("IMG_6281", 0.15, 2.75, 1.0, "Diamanten + Zoom (orig 1.15-3.9)"),
+    ("s2", 30.3333 + 2 * F, 4.9667 - 4 * F, 1.0, "Luxusuhren -> Schmuck & Gravuren (Scroll)"),
     ("IMG_6280", 0.10, 4.30, 1.0, "Ring-Praesentation (orig 0.1-4.4)"),
-    ("s2", 39.7167 + F, 16.85, 1.0, "Alles in Bewegung bis Footer (Scroll)"),
+    ("s2", 39.70 + 2 * F, 16.85, 1.0, "Alles in Bewegung bis Footer (Scroll)"),
 ]
 
 HOOK = [[("POV: Deine Website ist", False)], [("endlich ", False), ("Gold wert.", True)]]
@@ -70,15 +76,19 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    T = sum(out_len(s) for s in SHOTS)
+    # exakte Frame-Zaehlung statt Zeitrundung -> keine doppelten/fehlenden Frames
+    nfr = [int(round(s[2] * FPS)) for s in SHOTS]
+    T = sum(n // int(s[3]) for n, s in zip(nfr, SHOTS)) / FPS
     texts = [(0.0, 3.0, HOOK), (T - 3.6, T, CTA)]
 
     inputs, fc, labels = [], [], []
     for k, (src, ss, dur, sp, _) in enumerate(SHOTS):
         path = a.schnitt2 if src == "s2" else os.path.join(a.stab, src + ".mp4")
-        inputs += ["-ss", f"{ss:.4f}", "-t", f"{dur + 0.1:.4f}", "-i", path]
-        fc.append(f"[{k}:v]trim=duration={dur:.4f},setpts=(PTS-STARTPTS)/{sp},"
-                  f"scale={W}:{H},fps={FPS},setsar=1,format=yuv420p[s{k}]")
+        inputs += ["-ss", f"{ss:.4f}", "-t", f"{dur + 0.2:.4f}", "-i", path]
+        step = int(sp)  # Speed-Ramp nur in ganzzahligen Schritten (gleichmaessig)
+        sel = f"select='not(mod(n\\,{step}))'," if step > 1 else ""
+        fc.append(f"[{k}:v]trim=end_frame={nfr[k]},{sel}setpts=N/({FPS}*TB),"
+                  f"scale={W}:{H},setsar=1,format=yuv420p[s{k}]")
         labels.append(f"[s{k}]")
     fc.append("".join(labels) + f"concat=n={len(SHOTS)}:v=1:a=0[cat]")
     fc.append("[cat]eq=contrast=1.05:saturation=1.05,"
