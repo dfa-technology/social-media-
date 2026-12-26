@@ -38,7 +38,7 @@ Ein Segment ist `(Wortgruppen, Ausblend-Frame[, Oberkante])`, eine Wortgruppe `(
 - **Position:** Oberkante als Anteil der Bildhöhe, Standard 0.597. Verdeckt der Text etwas Wichtiges, pro Segment einen anderen Wert setzen (im Tisch-7-Video 0.305 ab dem zweiten Shot, damit der Tisch frei bleibt).
 
 ## Optionen
-- `--akzent blau` (Standard), `gruen`, `gelb`. Weitere Farben in `ACCENTS` ergänzen: Glow-Farbe und Verlauf hell, mittel, dunkel.
+- `--akzent blau` (Standard), `hellblau` (helleres Himmelblau wie „13,50 Euro“ im Tisch-7-Video, oben fast weiß; vom Nutzer für KoiSora bevorzugt, 26.12.2026), `gruen`, `gelb`. Weitere Farben in `ACCENTS` ergänzen: Glow-Farbe und Verlauf hell, mittel, dunkel.
 - `--schrift video` (Standard): Segoe UI Bold und Georgia Bold Italic, **exakt wie im fertigen Tisch-7-Video**. Nur auf Windows vorhanden.
 - `--schrift original`: Montserrat und Playfair Display aus diesem Paket, näher am Referenzvideo. Läuft überall, sieht aber anders aus als das Tisch-7-Video. Läuft der Chat nicht auf Windows, diese Option nehmen und dem Nutzer den Unterschied sagen.
 

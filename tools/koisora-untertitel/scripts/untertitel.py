@@ -43,6 +43,8 @@ ACCENTS = {
     "gelb": dict(glow=(255, 196, 40), grad=[(255, 246, 170), (255, 214, 0), (236, 150, 0)]),
     "gruen": dict(glow=(40, 255, 120), grad=[(215, 255, 200), (45, 230, 95), (0, 160, 75)]),
     "blau": dict(glow=(40, 150, 255), grad=[(205, 235, 255), (40, 150, 255), (10, 80, 220)]),
+    # helleres Blau wie im Tisch-7-Video ("13,50 Euro"): oben fast weiss, Mitte himmelblau
+    "hellblau": dict(glow=(110, 190, 255), grad=[(235, 246, 255), (95, 180, 255), (35, 125, 245)]),
 }
 GLOW = {  # (Farbe, [(Radius, Stärke), ...])
     False: ((255, 248, 230), [(5, 0.45), (16, 0.40), (40, 0.28)]),
