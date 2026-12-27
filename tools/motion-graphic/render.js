@@ -16,7 +16,7 @@ const path = require('path');
     const out = process.argv[3], fps = +(process.argv[4] || 60), sub = +(process.argv[5] || 3);
     const dur = await p.evaluate(() => window.DURATION);
     const from = +(process.argv[6] || 0), to = +(process.argv[7] || dur);
-    const sharp = require('sharp');
+    const sharp = require('sharp'); const cdp = await p.context().newCDPSession(p);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', String(fps), '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const F0 = Math.round(from * fps), F1 = Math.round(to * fps), N = F1 - F0, shutter = 0.5;
@@ -28,7 +28,7 @@ const path = require('path');
       for (let s = 0; s < ns; s++) {
         const t = (F0 + f + (ns > 1 ? (s / (ns - 1) - 0.5) * shutter : 0)) / fps;
         await p.evaluate(t => window.__seek(Math.max(0, t)), t);
-        const png = await p.screenshot({ type: 'jpeg', quality: 96 });
+        const { data: b64 } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); const png = Buffer.from(b64, 'base64');
         const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         for (let i = 0; i < data.length; i++) acc[i] += data[i];
       }

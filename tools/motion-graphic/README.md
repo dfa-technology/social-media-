@@ -11,21 +11,23 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 - Gekippte Bilderwand, UI-Karten, die aus der Unschärfe kommen, Logo am Anfang und Ende
 - Sound nur bei Bewegung: Whoosh, Klick, Chime, dazu ein leises, selbst erzeugtes Musik-Bett (lizenzfrei)
 
-## Ablauf (Szenen)
+## Ablauf v2 (Szenen, 26 s)
 
 | Zeit | Szene | Text |
 | --- | --- | --- |
 | 0,0–1,9 | Logo zeichnet sich, Unterzeile kommt dazu | AusZeit · Restaurant & Biergarten |
-| 1,7–3,4 | Schwenk von Satz zu Satz | „Zeit für“ → *„gute Momente.“* |
-| 3,6–6,2 | Gerichte-Reihe fährt durch | „Worauf hast du *Lust?*“ |
-| 6,3–8,8 | Gekippte Wand aus Website-Ausschnitten und Fotos | „Drinnen gemütlich. *Draußen entspannt.*“ |
-| 8,8–11,4 | Desktop-Aufnahme, Zoom auf „Tisch reservieren“ | „Sieht nach *AusZeit aus.*“ |
-| 11,4–13,8 | Button wird Häkchen, Toast „Tischanfrage gesendet.“ | „Tisch anfragen? *Schnell gefunden.*“ |
-| 13,8–16,4 | Handy-Ansicht, Gerichte-Karussell in Farben | „Läuft auf dem Handy *rund.*“ |
-| 16,4–19,3 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
-| 19,4–23,0 | Logo, Credit | Website-Relaunch · DFA Technology |
+| 1,7–3,4 | Schwenk von Satz zu Satz | „Die neue Website“ → *„ist online.“* |
+| 3,6–7,9 | Adresszeile tippt auszeit-kelsterbach.de, Enter, Browser mit Desktop-Aufnahme, LIVE-Badge | „Sieht nach *AusZeit aus.*“ |
+| 8,0–10,8 | Gerichte-Reihe fährt durch | „Worauf hast du *Lust?*“ |
+| 10,7–13,2 | Gekippte Wand aus Website-Ausschnitten und Fotos | „Drinnen gemütlich. *Draußen entspannt.*“ |
+| 13,3–17,2 | Handy, Gerichte-Karussell in Farben, Zoom auf „Reservieren“ | „Läuft auf dem Handy *rund.*“ |
+| 17,2–19,3 | Button wird Häkchen, Toast „Tischanfrage gesendet.“ | „Tisch anfragen? *Schnell gefunden.*“ |
+| 19,4–22,1 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
+| 22,3–26,1 | Logo, „Jetzt online“, URL, Credit | auszeit-kelsterbach.de · Website · DFA Technology |
 
-Alle Texte stammen von der Website oder aus der freigegebenen Kundenstimme („Sieht nach Auszeit aus, läuft auf dem Handy rund …“). Bewertungen: echte Google-Zitate von der Website.
+Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
+
+Learning: GSAP-Filter-Tweens von `none` auf `brightness(x)` starten bei brightness(0) → schwarze Bilder. Immer `brightness(1)` als Startwert setzen.
 
 ## Bauen
 
