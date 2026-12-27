@@ -3,16 +3,17 @@
 .az-ferien{--az-text:#1d2c17;--az-leise:#22331a;--az-gold:#1d2c17;container-type:inline-size;font-family:"DM Sans",system-ui,sans-serif;color:var(--az-text)}
 .az-ferien *{box-sizing:border-box;margin:0}
 .az-ferien__karte{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#8baa51;
-  display:grid;grid-template-columns:510px minmax(0,1fr) 316px;align-items:center;min-height:380px;padding:44px 52px 44px 64px}
+  display:grid;grid-template-columns:510px minmax(0,1fr) 330px;align-items:center;min-height:380px;padding:44px 52px 44px 64px}
 .az-ferien__karte::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,253,240,.28);pointer-events:none}
-.az-ferien__titel{font:400 76px/.98 "Instrument Serif",Georgia,serif;letter-spacing:-.022em;text-wrap:balance}
+.az-ferien__titel{font:400 70px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.022em;text-wrap:balance}
 .az-ferien__zeit{margin-top:30px;font-size:31px;font-weight:500;line-height:1.3;letter-spacing:-.015em}
 .az-ferien__datum{display:block;white-space:nowrap}
 .az-ferien__art{font-size:20px;font-weight:400;letter-spacing:0;color:var(--az-gold)}
 .az-ferien__zurueck,.az-ferien__gruss{font-size:18px;line-height:1.55;color:var(--az-leise)}
-.az-ferien__zurueck{margin-top:6px}
+.az-ferien__zurueck{margin-top:6px;text-wrap:balance}
+.az-ferien__gruss span{display:inline-block}
 .az-ferien__gruss{grid-column:3}
-.az-ferien__gruss strong{display:block;margin-bottom:14px;font:400 46px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.018em;color:var(--az-text);text-wrap:balance}
+.az-ferien__gruss strong{display:block;margin-bottom:14px;font:400 39px/1.06 "Instrument Serif",Georgia,serif;letter-spacing:-.018em;color:var(--az-text);text-wrap:balance}
 .az-ferien__bild{position:absolute;z-index:-1;inset:0 auto 0 calc(50% + 72px);width:1100px;transform:translateX(-50%);
   -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .az-ferien__bild img{display:block;width:100%;height:100%;object-fit:cover}
@@ -26,18 +27,19 @@
   .az-ferien__bild img{object-position:50% 50%}
 }
 @container (max-width:1000px){
-  .az-ferien__karte{padding-left:40px;grid-template-columns:minmax(0,1fr) 38%}
-  .az-ferien__titel{font-size:56px}.az-ferien__bild{width:54%;top:64px;
+  .az-ferien__karte{padding-left:40px;grid-template-columns:minmax(0,1fr) 42%}
+  .az-ferien__titel{font-size:50px}.az-ferien__zeit{font-size:25px}.az-ferien__gruss{max-width:300px}
+  .az-ferien__bild{width:50%;top:110px;
     -webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 14%);-webkit-mask-composite:source-in;
     mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 14%)}
   .az-ferien__zurueck{max-width:17em}
 }
 @container (max-width:700px){
   .az-ferien__karte{display:block;padding:36px 26px 0;border-radius:20px}
-  .az-ferien__titel{font-size:clamp(42px,13.4cqi,64px)}
-  .az-ferien__zeit{font-size:clamp(22px,7cqi,30px)}.az-ferien__art{font-size:18px}
+  .az-ferien__titel{font-size:clamp(36px,11.6cqi,60px)}
+  .az-ferien__zeit{font-size:clamp(16px,5.9cqi,30px)}.az-ferien__art{font-size:clamp(16px,5cqi,18px)}
   .az-ferien__zurueck,.az-ferien__gruss{font-size:17px}
-  .az-ferien__gruss{margin-top:26px}.az-ferien__gruss strong{font-size:clamp(28px,8.8cqi,36px)}
+  .az-ferien__gruss{margin-top:26px;max-width:none}.az-ferien__gruss strong{font-size:clamp(28px,8.8cqi,36px)}
   .az-ferien__bild{position:relative;inset:auto;display:block;width:calc(100% + 52px);margin:4px -26px 0;
     -webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
   .az-ferien__bild img{height:auto}
