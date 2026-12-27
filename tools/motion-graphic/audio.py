@@ -60,29 +60,26 @@ S={n:load(n) for n in ["enter","thump","tick","tick2","air","cinematic","pop","w
 def add(n, at, g=1.0):
     x=S[n]; i0=int(at*SR); e=min(N,i0+len(x)); sfx[i0:e]+=x[:e-i0]*g
 KEYS=[3.98+i*0.05+(0.04 if i>6 else 0)+(0.04 if i>18 else 0) for i in range(22)]
-# v4: soft, sparse. Every sample lowpassed (no hiss), short fade-out tail, low gains.
+# v5: premium-minimal like the reference. Only highlights, every sound type used once
+# (exceptions the client asked to keep: typing and the review ticks).
 def soft(x, cut, tail=0.12):
     y = lp(x, cut); n = min(len(y), int(tail*SR)); y[-n:] *= np.linspace(1, 0, n); return y
-SOFT = {"swish": soft(S["swish"], 4500), "enter": soft(S["enter"], 6500, .08),
-        "thump": soft(S["thump"], 2500, .15), "ui": soft(S["ui"], 3000, .12),
-        "tick": soft(S["tick"], 4000, .08)}
-for i in range(11): SOFT[f"key_{i:02d}"] = soft(S[f"key_{i:02d}"], 5000, .03)
-def addS(n, at, g):
-    x = SOFT[n]; i0 = int(at*SR); e = min(N, i0+len(x)); sfx[i0:e] += x[:e-i0]*g
-# scene transitions: one soft swish each, nothing stacked
-for t in [1.5, 7.72, 9.45, 12.4, 19.12, 22.0]: addS("swish", t, .4)
-# search bar: typing + enter
-for i, t in enumerate(KEYS): addS(f"key_{(i*7)%11:02d}", t, .24 + .04*((i*5)%3)/2)
-addS("enter", 5.19, 1.0)
-# LIVE badge appears
-addS("tick", 6.35, .32)
-# button press + confirmation
-addS("key_04", 17.42, .38); addS("enter", 17.44, .18)
-addS("ui", 18.02, .32)
-# logo at the end
-addS("thump", 22.35, .48)
+# 1 logo appears: soft shimmer
+x = soft(S["shimmer"], 6000, .25); i0 = int(0.12*SR); sfx[i0:i0+len(x)] += x*.22
+# 2 search bar: typing + enter (unchanged from v3)
+for i,t in enumerate(KEYS): add(f"key_{(i*7)%11:02d}",t,.32+0.08*((i*5)%3)/2)
+add("enter",5.19,.8)
+# 3 image wall flies in: the only swish of the video
+x = soft(S["swish"], 5000, .15); i0 = int(11.1*SR); sfx[i0:i0+len(x)] += x*.35
+# 4 reserve button: click, then confirmation on the checkmark
+add("key_04",17.42,.3)
+x = soft(S["ui"], 4000, .12); i0 = int(18.02*SR); sfx[i0:i0+len(x)] += x*.28
+# 5 reviews light up (unchanged from v3)
+for t in [20.5,20.9,21.3]: add("tick2",t,.4)
+# 6 end logo: soft low thump
+x = soft(S["thump"], 2500, .15); i0 = int(22.35*SR); sfx[i0:i0+len(x)] += x*.33
 
-mix = music * 0.6 + sfx * 1.0
+mix = music * 0.38 + sfx * 1.0
 # stereo: slight width via delayed copy
 L = mix; R = np.concatenate([np.zeros(12), mix[:-12]])
 st = np.stack([L, R], 1); st /= max(1e-9, np.abs(st).max()) / 0.9
