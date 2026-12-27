@@ -26,7 +26,7 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 | 22,3–25,6 | Logo, „Jetzt online“, URL | auszeit-kelsterbach.de |
 | 25,6–28,6 | DFA-Abspann: dunkler Grund, DFA-Logo (Original-Grün, von dfa-technology.de/dfa-logo-transparent.png nach assets/dfa_logo.png) | „Erstellt von“ |
 
-Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Teller = leiser Pop beim Landen + „Short Whoosh“ aus dem Whoosh-Pack-Video beim Durchfahren · Bilderwand = einziger Swish · Reservieren = Klick + Bestätigung · Bewertungen = drei Ticks · End-Logo = weicher Thump · DFA-Logo = sehr leiser Tick. Keine Sounds bei normalen Szenenwechseln.
+Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Teller = leiser Pop beim Landen + „Short Whoosh“ aus dem Whoosh-Pack-Video beim Durchfahren · Bilderwand = einziger Swish · Reservieren = Klick + heller Check-in-Ding (zwei Glockentöne F#6→B6) · Bewertungen = drei Ticks · End-Logo = weicher Thump · DFA-Logo = sehr leiser Tick. Keine Sounds bei normalen Szenenwechseln.
 
 Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
 
@@ -35,6 +35,8 @@ Handy-Rahmen: iPhone 16 Pro Black Titanium aus github.com/jamesjingyi/mockup-dev
 Learning: Die Sektion „Worauf hast du Lust?“ ist beim Scrollen festgepinnt und dreht die Teller. Scroll endet deshalb direkt davor.
 
 Learning: GSAP-Filter-Tweens von `none` auf `brightness(x)` starten bei brightness(0) → schwarze Bilder. Immer `brightness(1)` als Startwert setzen.
+
+Musik v8: `python3 music115.py music115.npy 28.6` erzeugt einen lizenzfreien Groove nach Vorbild der Kunden-Referenz (115 BPM, h-Moll, 808-Bass, Kick, Clap, geswingte Hi-Hats, E-Piano mit Sidechain). Arrangement aufs Video gelegt: Pause beim Tippen, Drop auf Enter (5,2 s), letzter Schlag aufs End-Logo, danach nur Fläche. `audio.py` lädt `music115.npy`.
 
 ## Bauen
 
