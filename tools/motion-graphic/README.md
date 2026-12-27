@@ -23,9 +23,10 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 | 13,3–17,2 | Echtes iPhone 16 Pro (Apple-Rahmen), Website scrollt von Hero bis „Worauf hast du Lust?“, Zoom auf „Reservieren“ | „Läuft auf dem Handy *rund.*“ |
 | 17,2–19,3 | Button wird Häkchen, Toast „Tischanfrage gesendet.“ | „Tisch anfragen? *Schnell gefunden.*“ |
 | 19,4–22,1 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
-| 22,3–26,1 | Logo, „Jetzt online“, URL, Credit | auszeit-kelsterbach.de · Website · DFA Technology |
+| 22,3–25,6 | Logo, „Jetzt online“, URL | auszeit-kelsterbach.de |
+| 25,6–28,6 | DFA-Abspann: dunkler Grund, DFA-Logo (Original-Grün, von dfa-technology.de/dfa-logo-transparent.png nach assets/dfa_logo.png) | „Erstellt von“ |
 
-Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Teller = leiser Pop beim Landen + sanfter Luftzug beim Durchfahren · Bilderwand = einziger Swish · Reservieren = Klick + Bestätigung · Bewertungen = drei Ticks · End-Logo = weicher Thump. Keine Sounds bei normalen Szenenwechseln.
+Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Teller = leiser Pop beim Landen + „Short Whoosh“ aus dem Whoosh-Pack-Video beim Durchfahren · Bilderwand = einziger Swish · Reservieren = Klick + Bestätigung · Bewertungen = drei Ticks · End-Logo = weicher Thump · DFA-Logo = sehr leiser Tick. Keine Sounds bei normalen Szenenwechseln.
 
 Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
 

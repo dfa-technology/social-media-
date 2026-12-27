@@ -1,5 +1,5 @@
 import numpy as np, wave, sys
-SR = 48000; DUR = 26.1; N = int(SR * DUR)
+SR = 48000; DUR = 28.6; N = int(SR * DUR)
 rng = np.random.default_rng(7)
 t = np.arange(N) / SR
 
@@ -31,7 +31,8 @@ while pos < DUR:
     ch = chords[k % 4]; i0 = int(pos * SR)
     for j, m in enumerate(ch):
         nn = note(mf(m), bar + 0.8, 0.16); st = i0 + int(j * 0.018 * SR)
-        e = min(N, st + len(nn)); music[st:e] += nn[:e - st]
+        e = min(N, st + len(nn))
+        if e > st: music[st:e] += nn[:e - st]
     # gentle off-beat re-strike
     for beat in (2,):
         st = i0 + int(beat * 60 / bpm * SR)
@@ -71,7 +72,7 @@ for i,t in enumerate(KEYS): add(f"key_{(i*7)%11:02d}",t,.32+0.08*((i*5)%3)/2)
 add("enter",5.19,.8)
 # 2b plates: soft landing pop, then a gentle filtered air sweep while the row slides
 x = soft(S["pop_lo"], 2500, .05); i0 = int(8.85*SR); sfx[i0:i0+len(x)] += x*.22
-x = soft(S["air"], 3000, .35); x *= np.sin(np.linspace(0, np.pi, len(x)))**1.5; i0 = int(9.4*SR); sfx[i0:i0+len(x)] += x*.4
+x = load("whoosh_short"); x = soft(x, 9000, .2); i0 = int(9.5*SR); sfx[i0:i0+len(x)] += x*.36
 # 3 image wall flies in: the only swish of the video
 x = soft(S["swish"], 5000, .15); i0 = int(11.1*SR); sfx[i0:i0+len(x)] += x*.35
 # 4 reserve button: click, then confirmation on the checkmark
@@ -81,6 +82,9 @@ x = soft(S["ui"], 4000, .12); i0 = int(18.02*SR); sfx[i0:i0+len(x)] += x*.28
 for t in [20.5,20.9,21.3]: add("tick2",t,.4)
 # 6 end logo: soft low thump
 x = soft(S["thump"], 2500, .15); i0 = int(22.35*SR); sfx[i0:i0+len(x)] += x*.33
+# 7 DFA sign-off: one very quiet tick
+x = soft(S["tick"], 3500, .08); i0 = int(25.95*SR); sfx[i0:i0+len(x)] += x*.18
+
 
 mix = music * 0.38 + sfx * 1.0
 # stereo: slight width via delayed copy
