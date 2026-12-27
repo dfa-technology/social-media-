@@ -48,8 +48,16 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#111a0d}
 .tile{position:absolute;width:560px;height:340px;border-radius:22px;overflow:hidden;background:#24331d;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
 #wallShade{position:absolute;inset:0;background:#152010}
-#mob{left:260px;top:640px;width:560px;height:940px;border-radius:64px;box-shadow:0 60px 140px rgba(0,0,0,.6),0 0 0 2px rgba(245,241,231,.18),0 0 0 14px #0e150b,0 0 0 15.5px rgba(245,241,231,.12)}
-#mob img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#mob{left:270px;top:612px;width:540px;height:1084px;overflow:visible;background:none;border-radius:0;box-shadow:none}
+#mobShadow{position:absolute;left:30px;top:40px;width:480px;height:1010px;border-radius:70px;box-shadow:0 70px 150px rgba(0,0,0,.6),0 20px 50px rgba(0,0,0,.35)}
+#scr{position:absolute;left:39.2px;top:38.4px;width:463.2px;height:1007px;border-radius:64px;overflow:hidden;background:#f7f9f1}
+#sbar{position:absolute;left:0;top:0;width:100%;height:62.2px;background:#f7f9f1;z-index:3;font:600 19px/1 'DM Sans',sans-serif;color:#1d2618}
+#sbar .tm{position:absolute;left:58px;top:27px;letter-spacing:.2px}
+#sbar svg{position:absolute;right:40px;top:26px}
+#site{position:absolute;left:0;top:62.2px;width:100%;height:944.8px;overflow:hidden}
+#site img.sc{position:absolute;left:0;top:0;width:463.2px;height:963.4px;visibility:hidden}
+#site img.hdr{position:absolute;left:0;top:0;width:463.2px;height:103.7px;z-index:2}
+#mob img.frame{position:absolute;left:0;top:0;width:540px;height:1084px;z-index:5;pointer-events:none}
 #bigBtn{position:absolute;left:540px;top:1000px;width:0;height:0}
 #pill2{position:absolute;left:-273px;top:-104px;width:546px;height:207px;border-radius:104px;background:#8ead55;color:#1f2d19;font-family:"DM Sans";font-weight:500;font-size:66px;display:flex;align-items:center;justify-content:center;gap:28px;white-space:nowrap;overflow:hidden}
 #check{position:absolute;left:-90px;top:-90px;width:180px;height:180px;opacity:0}
@@ -93,7 +101,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#111a0d}
   <div id="plates"><div id="row"></div></div>
   <div id="t7" class="beat" style="top:330px">Läuft auf dem<br>Handy <i>rund.</i></div>
   <div id="cam7" class="abs" style="left:0;top:0;width:1080px;height:1920px">
-    <div id="mob" class="card"><img src="assets/mob_hero.png"><img src="assets/mob_03.png"><img src="assets/mob_04.png"><img src="assets/mob_06.png"></div></div>
+    <div id="mob" class="card"><div id="mobShadow"></div><div id="scr"><div id="sbar"><span class="tm">9:41</span><svg width="78" height="15" viewBox="0 0 78 15"><g fill="#1d2618"><rect x="0" y="9" width="3.6" height="5" rx="1"/><rect x="5.4" y="6.5" width="3.6" height="7.5" rx="1"/><rect x="10.8" y="3.8" width="3.6" height="10.2" rx="1"/><rect x="16.2" y="1" width="3.6" height="13" rx="1"/><path d="M33 3.2c3 0 5.7 1.1 7.7 3l-1.5 1.5a8.8 8.8 0 0 0-12.4 0L25.3 6.2c2-1.9 4.7-3 7.7-3zm0 4.2c1.8 0 3.4.7 4.6 1.8L36 10.8a4.3 4.3 0 0 0-6 0l-1.6-1.6A6.6 6.6 0 0 1 33 7.4zm0 4.1c.7 0 1.3.3 1.7.7L33 13.9l-1.7-1.7c.4-.4 1-.7 1.7-.7z"/><rect x="48" y="1.5" width="25" height="12" rx="3.6" fill="none" stroke="#1d2618" stroke-opacity=".4" stroke-width="1.1"/><rect x="50" y="3.5" width="19" height="8" rx="2"/><rect x="74.3" y="5.3" width="1.8" height="4.4" rx=".9" fill-opacity=".45"/></g></svg></div><div id="site"><img class="hdr" src="assets/scroll/header.png"></div></div><img class="frame" src="assets/iphone16pro.png"></div></div>
   <div id="t6" class="beat" style="top:430px">Tisch anfragen?<br><i>Schnell gefunden.</i></div>
   <div id="bigBtn"><div id="ring"></div>
     <div id="pill2"><span id="pTxt">Reservieren</span><span id="pArr">↗</span></div>
@@ -205,16 +213,18 @@ tl.to('#cam4',{opacity:0,filter:'blur(24px)',duration:.3,ease:'power2.in'},8.5+o
 textIn($('#t7'),13.25,{each:.018});
 tl.set('#mob',{opacity:1},13.35);
 tl.fromTo('#mob',{y:640,rotateX:24,scale:.88,filter:'blur(18px)'},{y:0,rotateX:0,scale:1,filter:'blur(0px)',duration:1.1,ease:EXPO},13.35);
-const mimgs=$$('#mob img');gsap.set(mimgs,{filter:'brightness(1)'});gsap.set(mimgs.slice(1),{xPercent:100});
-[14.25,14.95,15.65].forEach((t,i)=>{
-  tl.to(mimgs[i+1],{xPercent:0,duration:.62,ease:'power2.inOut'},t);
-  tl.to(mimgs[i],{xPercent:-28,filter:'brightness(.55)',duration:.62,ease:'power2.inOut'},t);});
+for(let i=0;i<157;i++){const im=document.createElement('img');im.className='sc';im.src=`assets/sc/c_${String(i).padStart(3,'0')}.jpg`;$('#site').appendChild(im)}
+const scs=$$('#site img.sc');const SC={y:0};
+tl.to(SC,{y:760,duration:.85,ease:'power2.inOut'},14.25);
+tl.to(SC,{y:1860,duration:1.0,ease:'power2.inOut'},15.2);
+function applyScroll(){const y=SC.y,k=Math.max(0,Math.min(156,Math.floor(y/12))),r=(y-k*12)*1.152;
+  scs.forEach((f,i)=>{if(i===k){f.style.visibility='visible';f.style.transform=`translateY(${-r}px)`}else f.style.visibility='hidden'});}
 tl.to('#mob',{scale:1.025,duration:2.8,ease:'sine.inOut'},13.9);
 textOut('#t7',16.3);
-const bx=260+381, by=640+59;
+const bx=270+39.2+(219.66+113.34/2)*1.152, by=612+38.4+62.2+(19.5+43/2)*1.152;
 gsap.set('#cam7',{transformOrigin:`${bx}px ${by}px`});
 tl.to('#mob',{scale:1,duration:.85,ease:'power3.inOut'},16.35);
-tl.to('#cam7',{scale:3.4,x:540-bx,y:1000-by,duration:.85,ease:'power3.inOut'},16.35);
+tl.to('#cam7',{scale:4.11,x:540-bx,y:1000-by,duration:.85,ease:'power3.inOut'},16.35);
 // S7 button
 tl.set('#bigBtn',{opacity:1},17.18);
 tl.to('#cam7',{opacity:0,duration:.25},17.2);
@@ -258,7 +268,7 @@ tl.set({},{},26.1);
 
 window.DURATION=26.1;
 window.FAST=[[1.5,2.4],[1.85,2.65],[2.45,3.45],[5.25,5.9],[7.7,8.2],[8.7,9.1],[9.45,10.75],[11.1,11.6],[12.4,13.25],[13.35,13.8],[14.2,16.35],[16.35,17.25],[17.55,18.1],[19.1,19.6],[19.95,20.35],[22.0,22.45]];
-window.__seek=(t)=>{tl.seek(t,false);
+window.__seek=(t)=>{tl.seek(t,false);applyScroll();
   const fi=Math.max(0,Math.min(NF-1,Math.floor((t-CLIP0)*60)));frames.forEach((f,i)=>f.style.visibility=(i===fi?'visible':'hidden'));
   $('#caret').style.opacity=(t<5.2 && (t<3.98||t>5.08) ? (Math.floor(t*2.2)%2?0:1) : (t<5.2?1:0));
   const fr=Math.floor(t*60);$('#grain').style.transform=`translate(${(fr*37)%100-50}px,${(fr*61)%100-50}px)`;};

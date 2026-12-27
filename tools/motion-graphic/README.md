@@ -20,12 +20,16 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 | 3,6–7,9 | Adresszeile tippt auszeit-kelsterbach.de, Enter, Browser mit Desktop-Aufnahme, LIVE-Badge | „Sieht nach *AusZeit aus.*“ |
 | 8,0–10,8 | Gerichte-Reihe fährt durch | „Worauf hast du *Lust?*“ |
 | 10,7–13,2 | Gekippte Wand aus Website-Ausschnitten und Fotos | „Drinnen gemütlich. *Draußen entspannt.*“ |
-| 13,3–17,2 | Handy, Gerichte-Karussell in Farben, Zoom auf „Reservieren“ | „Läuft auf dem Handy *rund.*“ |
+| 13,3–17,2 | Echtes iPhone 16 Pro (Apple-Rahmen), Website scrollt von Hero bis „Worauf hast du Lust?“, Zoom auf „Reservieren“ | „Läuft auf dem Handy *rund.*“ |
 | 17,2–19,3 | Button wird Häkchen, Toast „Tischanfrage gesendet.“ | „Tisch anfragen? *Schnell gefunden.*“ |
 | 19,4–22,1 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
 | 22,3–26,1 | Logo, „Jetzt online“, URL, Credit | auszeit-kelsterbach.de · Website · DFA Technology |
 
 Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
+
+Handy-Rahmen: iPhone 16 Pro Black Titanium aus github.com/jamesjingyi/mockup-device-frames (Quelle: Apple Design Resources), nach `assets/iphone16pro.png`. Scroll-Bilder: `node scrollcap2.js` (Viewport 402×836 @3x, Header separat als PNG, alle 12 px ein Bild; im Video wird zwischen den Bildern pixelgenau verschoben).
+
+Learning: Die Sektion „Worauf hast du Lust?“ ist beim Scrollen festgepinnt und dreht die Teller. Scroll endet deshalb direkt davor.
 
 Learning: GSAP-Filter-Tweens von `none` auf `brightness(x)` starten bei brightness(0) → schwarze Bilder. Immer `brightness(1)` als Startwert setzen.
 
