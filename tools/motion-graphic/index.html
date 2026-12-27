@@ -277,9 +277,15 @@ tl.set({},{},26.1);
 
 window.DURATION=28.6;
 window.FAST=[[1.5,2.4],[1.85,2.65],[2.45,3.45],[5.25,5.9],[7.7,8.2],[8.7,9.1],[9.45,10.75],[11.1,11.6],[12.4,13.25],[13.35,13.8],[14.2,16.35],[16.35,17.25],[17.55,18.1],[19.1,19.6],[19.95,20.35],[22.0,22.45]];
-window.__seek=(t)=>{tl.seek(t,false);applyScroll();
+// beat sync: key moments (old timeline) mapped onto the music's beat grid (114.08 BPM, downbeat on Enter 5.19 s)
+window.WARP=[[0,0],[1.5,1.508],[5.19,5.19],[7.72,7.820],[8.85,8.872],[9.5,9.398],[11.1,10.976],[12.4,12.554],[17.42,17.287],[18.0,17.813],[19.12,18.865],[20.5,20.443],[20.9,20.969],[21.3,21.495],[22.35,22.547],[23.55,23.598],[25.95,26.227],[28.6,28.6]];
+function pw(t,a,b){const W=window.WARP;if(t<=W[0][a])return W[0][b]+(t-W[0][a]);for(let i=1;i<W.length;i++){if(t<=W[i][a]){const k=(t-W[i-1][a])/(W[i][a]-W[i-1][a]);return W[i-1][b]+k*(W[i][b]-W[i-1][b]);}}return W[W.length-1][b]+(t-W[W.length-1][a]);}
+window.newToOld=t=>pw(t,1,0);window.oldToNew=t=>pw(t,0,1);
+window.FAST=window.FAST.map(([a,b])=>[oldToNew(a)-.03,oldToNew(b)+.03]);
+window.__seekOld=(t)=>{tl.seek(t,false);applyScroll();
   const fi=Math.max(0,Math.min(NF-1,Math.floor((t-CLIP0)*60)));frames.forEach((f,i)=>f.style.visibility=(i===fi?'visible':'hidden'));
   $('#caret').style.opacity=(t<5.2 && (t<3.98||t>5.08) ? (Math.floor(t*2.2)%2?0:1) : (t<5.2?1:0));
   const fr=Math.floor(t*60);$('#grain').style.transform=`translate(${(fr*37)%100-50}px,${(fr*61)%100-50}px)`;};
+window.__seek=(t)=>window.__seekOld(window.newToOld(t));
 window.__ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]);
 </script></body></html>

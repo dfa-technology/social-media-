@@ -38,6 +38,11 @@ Learning: GSAP-Filter-Tweens von `none` auf `brightness(x)` starten bei brightne
 
 Musik v8: `python3 music115.py music115.npy 28.6` erzeugt einen lizenzfreien Groove nach Vorbild der Kunden-Referenz (115 BPM, h-Moll, 808-Bass, Kick, Clap, geswingte Hi-Hats, E-Piano mit Sidechain). Arrangement aufs Video gelegt: Pause beim Tippen, Drop auf Enter (5,2 s), letzter Schlag aufs End-Logo, danach nur Fläche. `audio.py` lädt `music115.npy`.
 
+Musik v9 (Original aus dem Referenz-TikTok von @dnyxstudios, „original sound“, 114,08 BPM):
+1. `python3 clean_music.py tiktok_48k.wav tt_loop.wav tt_removed.wav`: entfernt die eingebauten Soundeffekte (Tippen, Whoosh, Sweep, Glitzer) per Wiederholungs-Vergleich der 4 Haupttakte (nur über 300 Hz, Bass und Kick bleiben). Ergebnis: sauberer 4-Takt-Loop (8,4 s).
+2. `python3 arrange_tt.py tt_loop.wav music_tt.npy 28.6`: legt den Loop unters Video, Downbeat mit starkem Kick genau auf Enter (5,19 s), Filter-Intro, Senke beim Tippen, Filter + Fade unter dem DFA-Abspann.
+3. Beat-Sync: `window.WARP` in index.html verschiebt alle Schlüsselmomente (Übergänge, Teller, Klick, Ding, Bewertungen, End-Logo, DFA-Logo) auf den nächsten Beat, die Animationen dazwischen werden minimal gestreckt. `audio.py` nutzt dieselbe Tabelle für die Soundeffekte.
+
 ## Bauen
 
 ```bash
