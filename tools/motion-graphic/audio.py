@@ -60,24 +60,29 @@ S={n:load(n) for n in ["enter","thump","tick","tick2","air","cinematic","pop","w
 def add(n, at, g=1.0):
     x=S[n]; i0=int(at*SR); e=min(N,i0+len(x)); sfx[i0:e]+=x[:e-i0]*g
 KEYS=[3.98+i*0.05+(0.04 if i>6 else 0)+(0.04 if i>18 else 0) for i in range(22)]
-add("shimmer",0.1,.35); add("air",0.05,.3); add("pop_lo",0.88,.35)
-add("whoosh",1.5,.55); add("swish",2.42,.5); add("swish",3.38,.25)
-add("pop",3.62,.35)
-for i,t in enumerate(KEYS): add(f"key_{(i*7)%11:02d}",t,.32+0.08*((i*5)%3)/2)
-add("enter",5.19,.8); add("swish",5.3,.45); add("whoosh",5.4,.3)
-add("ui",6.35,.5); add("air",6.6,.35); add("whoosh",7.72,.55)
-add("pop_lo",8.83,.45); add("pop_lo",8.97,.35); add("whoosh",9.45,.6); add("swish",10.45,.3)
-add("cinematic",11.1,.55); add("whoosh",12.4,.55)
-add("swish",13.35,.4)
-add("air",14.22,.32); add("swish",15.17,.26)
-add("air",16.05,.45); add("enter",17.42,.75); add("swish",17.6,.25)
-add("ui",18.02,.6); add("shimmer",18.02,.3); add("pop",18.27,.45); add("swish",19.12,.4)
-add("whoosh",20.05,.3)
-for t in [20.5,20.9,21.3]: add("tick2",t,.4)
-add("whoosh",22.0,.5); add("thump",22.35,.7); add("shimmer",22.35,.4)
-add("ui",23.55,.4); add("pop_lo",23.78,.35)
+# v4: soft, sparse. Every sample lowpassed (no hiss), short fade-out tail, low gains.
+def soft(x, cut, tail=0.12):
+    y = lp(x, cut); n = min(len(y), int(tail*SR)); y[-n:] *= np.linspace(1, 0, n); return y
+SOFT = {"swish": soft(S["swish"], 4500), "enter": soft(S["enter"], 6500, .08),
+        "thump": soft(S["thump"], 2500, .15), "ui": soft(S["ui"], 3000, .12),
+        "tick": soft(S["tick"], 4000, .08)}
+for i in range(11): SOFT[f"key_{i:02d}"] = soft(S[f"key_{i:02d}"], 5000, .03)
+def addS(n, at, g):
+    x = SOFT[n]; i0 = int(at*SR); e = min(N, i0+len(x)); sfx[i0:e] += x[:e-i0]*g
+# scene transitions: one soft swish each, nothing stacked
+for t in [1.5, 7.72, 9.45, 12.4, 19.12, 22.0]: addS("swish", t, .4)
+# search bar: typing + enter
+for i, t in enumerate(KEYS): addS(f"key_{(i*7)%11:02d}", t, .24 + .04*((i*5)%3)/2)
+addS("enter", 5.19, 1.0)
+# LIVE badge appears
+addS("tick", 6.35, .32)
+# button press + confirmation
+addS("key_04", 17.42, .38); addS("enter", 17.44, .18)
+addS("ui", 18.02, .32)
+# logo at the end
+addS("thump", 22.35, .48)
 
-mix = music * 0.38 + sfx * 1.0
+mix = music * 0.6 + sfx * 1.0
 # stereo: slight width via delayed copy
 L = mix; R = np.concatenate([np.zeros(12), mix[:-12]])
 st = np.stack([L, R], 1); st /= max(1e-9, np.abs(st).max()) / 0.9

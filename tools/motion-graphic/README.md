@@ -25,6 +25,8 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 | 19,4–22,1 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
 | 22,3–26,1 | Logo, „Jetzt online“, URL, Credit | auszeit-kelsterbach.de · Website · DFA Technology |
 
+Sound v4 (sparsam): nur 13 Momente plus Tippen. Je Szenenwechsel ein weicher Swish, Tastatur + Enter in der Suchleiste, leiser Tick beim LIVE-Badge, Klick + Bestätigung am Button, weicher Thump beim End-Logo. Alle Samples tiefpassgefiltert (kein Zischen), Effekte nur 2–7 dB über der Musik.
+
 Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
 
 Handy-Rahmen: iPhone 16 Pro Black Titanium aus github.com/jamesjingyi/mockup-device-frames (Quelle: Apple Design Resources), nach `assets/iphone16pro.png`. Scroll-Bilder: `node scrollcap2.js` (Viewport 402×836 @3x, Header separat als PNG, alle 12 px ein Bild; im Video wird zwischen den Bildern pixelgenau verschoben).
