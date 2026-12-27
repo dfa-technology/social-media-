@@ -69,6 +69,9 @@ x = soft(S["shimmer"], 6000, .25); i0 = int(0.12*SR); sfx[i0:i0+len(x)] += x*.22
 # 2 search bar: typing + enter (unchanged from v3)
 for i,t in enumerate(KEYS): add(f"key_{(i*7)%11:02d}",t,.32+0.08*((i*5)%3)/2)
 add("enter",5.19,.8)
+# 2b plates: soft landing pop, then a gentle filtered air sweep while the row slides
+x = soft(S["pop_lo"], 2500, .05); i0 = int(8.85*SR); sfx[i0:i0+len(x)] += x*.22
+x = soft(S["air"], 3000, .35); x *= np.sin(np.linspace(0, np.pi, len(x)))**1.5; i0 = int(9.4*SR); sfx[i0:i0+len(x)] += x*.4
 # 3 image wall flies in: the only swish of the video
 x = soft(S["swish"], 5000, .15); i0 = int(11.1*SR); sfx[i0:i0+len(x)] += x*.35
 # 4 reserve button: click, then confirmation on the checkmark

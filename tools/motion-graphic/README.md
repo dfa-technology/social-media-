@@ -25,7 +25,7 @@ Format 1080 × 1920, 60 fps, ca. 23 s, für das DFA-Story-Highlight.
 | 19,4–22,1 | Bewertungskarte, Zitate leuchten nacheinander auf | „Das sagen *unsere Gäste.*“ |
 | 22,3–26,1 | Logo, „Jetzt online“, URL, Credit | auszeit-kelsterbach.de · Website · DFA Technology |
 
-Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Bilderwand = einziger Swish · Reservieren = Klick + Bestätigung · Bewertungen = drei Ticks · End-Logo = weicher Thump. Keine Sounds bei normalen Szenenwechseln.
+Sound v5 (Premium-minimal, wie Referenz: ca. 5 Sounds in 15 s, nie derselbe Sound zweimal): Logo = leiser Shimmer · Suchleiste = Tastatur + Enter · Teller = leiser Pop beim Landen + sanfter Luftzug beim Durchfahren · Bilderwand = einziger Swish · Reservieren = Klick + Bestätigung · Bewertungen = drei Ticks · End-Logo = weicher Thump. Keine Sounds bei normalen Szenenwechseln.
 
 Sound v2: Soundeffekte aus dem vom Team gelieferten „Just Sfx“-Video (Enter, einzelne Tastenanschläge, Whoosh, Swish, UI-Pop, Sci-Fi-UI, Cinematic), Musik-Bett selbst erzeugt. Pfad der Samples in `audio.py` (`D=`) anpassen.
 
