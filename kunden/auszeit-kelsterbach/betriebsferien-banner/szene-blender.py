@@ -2,6 +2,7 @@ import bpy,math,random,sys
 from mathutils import Matrix,Vector
 out,mode,W,H,spp=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5])
 random.seed(4)
+BG=(.235,.400,.095);K0=float(sys.argv[7]) if len(sys.argv)>7 else .65
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; D=bpy.data
 def mat(name,build):
@@ -21,7 +22,7 @@ def emit(c,s):
     return f
 def metal(n,l,o):
     p=n.new('ShaderNodeBsdfPrincipled');p.inputs['Base Color'].default_value=(.85,.58,.24,1);p.inputs['Metallic'].default_value=1;p.inputs['Roughness'].default_value=.28
-    p.inputs['Emission Color'].default_value=(.85,.55,.2,1);p.inputs['Emission Strength'].default_value=.6;l.new(p.outputs[0],o.inputs['Surface'])
+    p.inputs['Emission Color'].default_value=(1,.88,.50,1);p.inputs['Emission Strength'].default_value=1.5;l.new(p.outputs[0],o.inputs['Surface'])
 GLASS=mat('glas',glassb(1.5));SEKT=mat('sekt',glassb(1.34,vol=((1,.74,.26,1),1.0,.04)));BUB=mat('perle',glassb(.76));GOLD=mat('gold',metal)
 def mesh(name,v,f,m,smooth=True):
     me=D.meshes.new(name);me.from_pydata(v,[],f);me.update();me.materials.append(m)
@@ -112,11 +113,11 @@ for i,s in enumerate(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','
 def back(n,l,o):
     tc=n.new('ShaderNodeTexCoord');mp=n.new('ShaderNodeMapping');mp.inputs['Location'].default_value=(0,.9,0);mp.inputs['Scale'].default_value=(.075,.115,1)
     g=n.new('ShaderNodeTexGradient');g.gradient_type='SPHERICAL';r=n.new('ShaderNodeValToRGB');e=n.new('ShaderNodeEmission')
-    r.color_ramp.elements[0].color=(.016,.030,.011,1);r.color_ramp.elements[1].color=(.085,.135,.042,1);r.color_ramp.elements[1].position=1;x=r.color_ramp.elements.new(.45);x.color=(.034,.060,.021,1)
+    r.color_ramp.elements[0].color=(*[v*K0 for v in BG],1);r.color_ramp.elements[1].color=(*[v*K0*1.5 for v in BG],1);r.color_ramp.elements[1].position=1;x=r.color_ramp.elements.new(.45);x.color=(*[v*K0*1.08 for v in BG],1)
     l.new(tc.outputs['Object'],mp.inputs[0]);l.new(mp.outputs[0],g.inputs[0]);l.new(g.outputs[1],r.inputs[0]);l.new(r.outputs[0],e.inputs[0]);l.new(e.outputs[0],o.inputs[0])
 bpy.ops.mesh.primitive_plane_add(size=60,location=(0,18,0),rotation=(math.pi/2,0,0));bpy.context.object.data.materials.append(mat('bg',back))
 # Lichterkette / Bokeh
-EM=[mat(f'e{i}',emit(c,s)) for i,(c,s) in enumerate([((1,.66,.28),11),((1,.70,.34),6),((1,.58,.2),5),((.8,.9,.4),1.6)])]
+EM=[mat(f'e{i}',emit(c,s)) for i,(c,s) in enumerate([((1,.84,.5),5),((1,.88,.6),4),((1,.78,.4),4),((.85,1,.5),2)])]
 for i in range(34):
     x=random.uniform(-8.5,8.5);z=random.gauss(-2.5,.6);y=random.uniform(8,16)
     if abs(x)<9: 
@@ -128,8 +129,8 @@ area((-4.2,.8,.8),.8,4.5,260,(1,.95,.86));area((4.2,.8,.8),.8,4.5,260,(1,.95,.86
 area((-2.6,-5,2.2),.5,2.5,45,(1,1,1));area((0,1.5,4.5),3,1.2,160,(1,.86,.62));area((0,3.2,-3.2),3.2,1.6,60,(1,.88,.66))
 def card(n,l,o):
     tc=n.new('ShaderNodeTexCoord');mp=n.new('ShaderNodeMapping');mp.inputs['Location'].default_value=(-1,-1,0);mp.inputs['Scale'].default_value=(2,2,1)
-    g=n.new('ShaderNodeTexGradient');g.gradient_type='SPHERICAL';r=n.new('ShaderNodeValToRGB');e=n.new('ShaderNodeEmission');e.inputs[1].default_value=.95
-    r.color_ramp.elements[0].color=(.045,.035,.008,1);r.color_ramp.elements[1].color=(1,.66,.20,1);r.color_ramp.elements[1].position=.62
+    g=n.new('ShaderNodeTexGradient');g.gradient_type='SPHERICAL';r=n.new('ShaderNodeValToRGB');e=n.new('ShaderNodeEmission');e.inputs[1].default_value=1.3
+    r.color_ramp.elements[0].color=(.045,.035,.008,1);r.color_ramp.elements[1].color=(1,.72,.20,1);r.color_ramp.elements[1].position=.62
     l.new(tc.outputs['Generated'],mp.inputs[0]);l.new(mp.outputs[0],g.inputs[0]);l.new(g.outputs[1],r.inputs[0]);l.new(r.outputs[0],e.inputs[0]);l.new(e.outputs[0],o.inputs[0])
 CARD=mat('card',card)
 for sx in(-1,1):

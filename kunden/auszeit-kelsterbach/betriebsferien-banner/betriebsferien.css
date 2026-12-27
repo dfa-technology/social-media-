@@ -1,10 +1,10 @@
 @font-face{font-family:"Instrument Serif";src:url("instrument-serif.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"DM Sans";src:url("dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
-.az-ferien{--az-text:#f8f5ea;--az-leise:#c9d1b9;--az-gold:#e3c27d;container-type:inline-size;font-family:"DM Sans",system-ui,sans-serif;color:var(--az-text)}
+.az-ferien{--az-text:#1d2c17;--az-leise:#22331a;--az-gold:#1d2c17;container-type:inline-size;font-family:"DM Sans",system-ui,sans-serif;color:var(--az-text)}
 .az-ferien *{box-sizing:border-box;margin:0}
-.az-ferien__karte{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#16240b;
+.az-ferien__karte{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#8baa51;
   display:grid;grid-template-columns:510px minmax(0,1fr) 316px;align-items:center;min-height:380px;padding:44px 52px 44px 64px}
-.az-ferien__karte::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(227,194,125,.24);pointer-events:none}
+.az-ferien__karte::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,253,240,.28);pointer-events:none}
 .az-ferien__titel{font:400 76px/.98 "Instrument Serif",Georgia,serif;letter-spacing:-.022em;text-wrap:balance}
 .az-ferien__zeit{margin-top:30px;font-size:31px;font-weight:500;line-height:1.3;letter-spacing:-.015em}
 .az-ferien__datum{display:block;white-space:nowrap}
@@ -13,7 +13,8 @@
 .az-ferien__zurueck{margin-top:6px}
 .az-ferien__gruss{grid-column:3}
 .az-ferien__gruss strong{display:block;margin-bottom:14px;font:400 46px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.018em;color:var(--az-text);text-wrap:balance}
-.az-ferien__bild{position:absolute;z-index:-1;inset:0 auto 0 calc(50% + 72px);width:1100px;transform:translateX(-50%)}
+.az-ferien__bild{position:absolute;z-index:-1;inset:0 auto 0 calc(50% + 72px);width:1100px;transform:translateX(-50%);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .az-ferien__bild img{display:block;width:100%;height:100%;object-fit:cover}
 @container (max-width:1560px){
   .az-ferien__karte{grid-template-columns:minmax(0,1fr) 46%;row-gap:26px;padding:44px 0 44px 52px}
