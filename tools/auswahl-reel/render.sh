@@ -5,8 +5,8 @@
 set -euo pipefail
 A="$1"; B="$2"; M="$3"; OUT="$4"
 # Schnittliste: Datei In Out  (Schnitte auf den Beat der Musik: 1,5 s / 4,0 s Drop / 7,4 s)
-# v2: Teil 1 länger (5,5 s), Teil 2 startet später (er putzt schon)
-SEGS=("0 0.0 1.6" "0 2.8 6.7" "1 2.4 4.9" "1 5.68 9.58")
+# v3: Teil 1 als One-Take ohne Schnitt (5,5 s), Teil 2 ohne Lachen am Ende, Ende auf dem Beat (10,5 s)
+SEGS=("0 0.0 5.5" "1 2.4 4.9" "1 5.5 8.0")
 # Musik-Intro um INTRO_EXT s (3 Beats à 0,5 s) verlängern, damit der Drop auf dem Schnitt bei 5,5 s liegt
 INTRO_EXT=${INTRO_EXT:-1.5}
 SDR="zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
