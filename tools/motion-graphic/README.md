@@ -43,6 +43,8 @@ Musik v9 (Original aus dem Referenz-TikTok von @dnyxstudios, „original sound�
 2. `python3 arrange_tt.py tt_loop.wav music_tt.npy 28.6`: legt den Loop unters Video, Downbeat mit starkem Kick genau auf Enter (5,19 s), Filter-Intro, Senke beim Tippen, Filter + Fade unter dem DFA-Abspann.
 3. Beat-Sync: `window.WARP` in index.html verschiebt alle Schlüsselmomente (Übergänge, Teller, Klick, Ding, Bewertungen, End-Logo, DFA-Logo) auf den nächsten Beat, die Animationen dazwischen werden minimal gestreckt. `audio.py` nutzt dieselbe Tabelle für die Soundeffekte.
 
+Version ohne Musik: dieselben Effekte, ohne Musik-Bett, auf Spitze −1,5 dB normalisiert (ca. −21 LUFS), damit die Musik in Instagram/TikTok über die App darübergelegt werden kann.
+
 ## Bauen
 
 ```bash
