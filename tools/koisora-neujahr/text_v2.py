@@ -4,8 +4,8 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, '../ku/scripts'); import untertitel as U
 U.FW, U.FY = U.lade_schriften('original')
 U.GLOW[True] = (U.ACCENTS['hellblau']['glow'], U.GLOW[True][1]); U.GRAD[True] = U.ACCENTS['hellblau']['grad']
-W, H, FPS = 1080, 1920, 60; DUR = 8.9; N = int(DUR * FPS)
-CUT3, CUT4 = 3.7, 6.3
+W, H, FPS = 1080, 1920, 60; DUR = 9.2; N = int(DUR * FPS)
+CUT3, CUT4 = 3.6, 6.6
 ease = lambda t: 1 - (1 - min(max(t, 0), 1)) ** 3
 def sp(text, acc): return U.glow_sprite(text, acc)
 L0 = sp('Danke an euch alle', False); L1 = sp('für das Jahr', False)
@@ -20,8 +20,8 @@ nx = (W - numw) / 2
 items = [
     (L0, cx(L0['width']), b0, CUT3 + 0.15, (-290, 0), CUT4 + 0.02),
     (L1, cx(L1['width']), b1, CUT3 + 0.50, (320, 60), CUT4 + 0.08),
-    (N202, nx - U.PAD, b2 + U.S_WHITE * 0.06, CUT3 + 0.85, (0, 180), 8.62),
-    (LF, cx(LF['width']), b1, CUT4 + 0.62, (-290, 0), 8.55),
+    (N202, nx - U.PAD, b2 + U.S_WHITE * 0.06, CUT3 + 0.85, (0, 180), 8.92),
+    (LF, cx(LF['width']), b1, CUT4 + 0.62, (-290, 0), 8.85),
 ]
 ROLL0, ROLL1 = CUT4 + 0.28, CUT4 + 0.58
 cache = {}
@@ -54,7 +54,7 @@ for n in range(N):
         a, blur, dx, dy = r
         put(fr, s, x + dx, base - s['asc'] - U.PAD + dy, a, blur, (t - t_in - 0.3) / 0.53)
     # letzte Ziffer: 6 fliegt mit der 202 ein, rollt dann zur 7
-    r = anim(t, CUT3 + 0.85, (0, 180), 8.62)
+    r = anim(t, CUT3 + 0.85, (0, 180), 8.92)
     if r is not None:
         a, blur, dx, dy = r
         dxp = nx + N202['width'] - U.PAD + 6
