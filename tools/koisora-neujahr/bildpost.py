@@ -64,15 +64,53 @@ def sig2(canvas, text, base):
     fw = U.FW; f = ImageFont.truetype('../ku/fonts/Montserrat[wght].ttf', int(60 * SC)); f.set_variation_by_axes([780]); U.FW = f
     a = U.glow_sprite(text, False); U.FW = fw
     canvas.alpha_composite(a['img'], (int((canvas.width - a['width']) / 2 - U.PAD), int(base - a['asc'] - U.PAD)))
-def make(crop, W, H, y1, top_dark, out):
+from PIL import ImageFilter
+def fireworks(canvas, bursts):
+    W, H = canvas.size; lay = Image.new('RGB', (W, H), 0); d = ImageDraw.Draw(lay)
+    for cx, cy, R, col, n, seed in bursts:
+        r = np.random.default_rng(seed); col = np.array(col, float)
+        for k in range(n):
+            a = 2 * np.pi * k / n + r.uniform(-.06, .06); L = R * r.uniform(.7, 1.0); pts = []
+            for j in range(14):
+                t = .35 + .65 * j / 13; x = cx + np.cos(a) * L * t; y = cy + np.sin(a) * L * t + .18 * R * t ** 2
+                pts.append((x, y))
+            for j in range(len(pts) - 1):
+                v = (j / (len(pts) - 1)) ** 1.6; c = tuple(int(q * v) for q in col)
+                d.line([pts[j], pts[j + 1]], fill=c, width=2 if j < 9 else 3)
+            x, y = pts[-1]; rr = r.uniform(2, 3.6); d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=tuple(int(min(255, q * 1.1)) for q in col))
+            if r.random() < .35:                                         # kleine Funken
+                for _ in range(2):
+                    sx, sy = x + r.uniform(-14, 14), y + r.uniform(4, 26); d.point((sx, sy), fill=tuple(int(q * .8) for q in col))
+        d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 240, 210))
+    a = np.asarray(lay, np.float32)
+    glow = a + 1.3 * np.asarray(lay.filter(ImageFilter.GaussianBlur(5)), np.float32) + 1.0 * np.asarray(lay.filter(ImageFilter.GaussianBlur(18)), np.float32)
+    base = np.asarray(canvas.convert('RGB'), np.float32)
+    out = 255 - (255 - base) * (1 - np.clip(glow, 0, 255) / 255)            # Screen-Blend
+    return Image.fromarray(out.astype(np.uint8)).convert('RGBA')
+def logo(canvas, cx, cy, w):
+    lg = Image.open('../logo_cut.png'); h = int(lg.height * w / lg.width); lg = lg.resize((w, h), Image.LANCZOS)
+    P = 60; al = Image.new('L', (w + 2 * P, h + 2 * P), 0); al.paste(lg.getchannel('A'), (P, P))
+    x0, y0 = int(cx - w / 2 - P), int(cy - h / 2 - P)
+    sh = Image.new('RGBA', al.size, (0, 0, 0, 0)); sh.putalpha(al.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * .7)))
+    canvas.alpha_composite(sh, (x0, y0 + 8))
+    gl = Image.new('RGBA', al.size, (255, 214, 140, 0)); gl.putalpha(al.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .45)))
+    canvas.alpha_composite(gl, (x0, y0))
+    canvas.alpha_composite(lg, (x0 + P, y0 + P))
+def make(crop, W, H, y1, top_dark, out, fw=(), lg=None):
     c = finish(crop, W, H, top_dark)
+    c = fireworks(c, fw)
     line(c, 'Danke für das Jahr', '2026', y1)
     line(c, 'Frohes neues Jahr', '2027', y1 + int(175 * SC))
     sig2(c, 'wünscht euch das KoiSora-Team', y1 + int(290 * SC))
+    if lg: logo(c, *lg)
     c.convert('RGB').save(out, quality=95, subsampling=0)
 h, w = img.shape[:2]
 # Feed 4:5
-ch = int(w * 5 / 4); y0 = 300; make(img[y0:y0 + ch], 1080, 1350, 150, 0.28, 'KoiSora_Neujahr_2027_Post_4x5.jpg')
+ch = int(w * 5 / 4); y0 = 300; make(img[y0:y0 + ch], 1080, 1350, 150, 0.28, 'KoiSora_Neujahr_2027_Post_4x5.jpg',
+     fw=[(150, 560, 125, (255, 206, 120), 64, 1), (225, 470, 70, (255, 128, 112), 40, 2), (935, 545, 130, (255, 206, 120), 64, 3), (850, 455, 72, (255, 240, 214), 40, 4), (70, 40, 75, (255, 240, 214), 36, 5), (1015, 50, 80, (255, 128, 112), 36, 6)],
+     lg=(540, 545, 300))
 # Story 9:16
-cw = int(h * 9 / 16); x0 = (w - cw) // 2; make(img[:, x0:x0 + cw], 1080, 1920, 300, 0.28, 'KoiSora_Neujahr_2027_Story_9x16.jpg')
+cw = int(h * 9 / 16); x0 = (w - cw) // 2; make(img[:, x0:x0 + cw], 1080, 1920, 300, 0.28, 'KoiSora_Neujahr_2027_Story_9x16.jpg',
+     fw=[(150, 780, 135, (255, 206, 120), 64, 1), (230, 680, 78, (255, 128, 112), 40, 2), (935, 765, 140, (255, 206, 120), 64, 3), (850, 665, 80, (255, 240, 214), 40, 4), (110, 170, 90, (255, 240, 214), 40, 5), (975, 160, 95, (255, 128, 112), 40, 6)],
+     lg=(540, 760, 340))
 print('ok')
