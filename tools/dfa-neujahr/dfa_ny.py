@@ -10,7 +10,7 @@ GREEN = (53, 223, 89)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 r = np.sqrt(((xx - W * .62) / W) ** 2 + ((yy - H * .36) / H) ** 2)
 base = np.zeros((H, W, 3), np.float32) + np.array([6, 8, 7])
-base += np.array([8, 38, 18]) * np.clip(1 - r * 1.6, 0, 1)[..., None] ** 1.5          # gruener Schimmer
+base += np.array([5, 24, 11]) * np.clip(1 - r * 1.6, 0, 1)[..., None] ** 1.5          # gruener Schimmer
 bg = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
 # Perspektiv-Raster unten (Tech-Look)
 grid = Image.new('L', (W, H), 0); g = ImageDraw.Draw(grid); hy = 880
@@ -20,14 +20,14 @@ y = hy; step = 6
 while y < H + 20:
     g.line([(0, y), (W, y)], fill=255, width=1); step *= 1.28; y += step
 fade = np.clip((yy - hy) / 220, 0, 1) * np.clip(1 - np.abs(xx - W / 2) / (W * .75), 0, 1)
-ga = np.asarray(grid, np.float32) / 255 * fade * .16
+ga = np.asarray(grid, np.float32) / 255 * fade * 0.0   # v2: Raster aus (cleaner)
 base = base * (1 - ga[..., None]) + np.array(GREEN) * ga[..., None]
 # Adler als grosses Wasserzeichen
 eagle = Image.open('dl/dfa-eagle-transparent.png'); ew = 980; eagle = eagle.resize((ew, int(eagle.height * ew / eagle.width)), Image.LANCZOS)
 ea = np.zeros((H, W), np.float32); ex, ey = W - ew + 230, 330
 e_al = np.asarray(eagle.getchannel('A'), np.float32) / 255
 x0, y0 = max(ex, 0), max(ey, 0); x1, y1 = min(ex + eagle.width, W), min(ey + eagle.height, H)
-ea[y0:y1, x0:x1] = e_al[y0 - ey:y1 - ey, x0 - ex:x1 - ex] * .07
+ea[y0:y1, x0:x1] = e_al[y0 - ey:y1 - ey, x0 - ex:x1 - ex] * .0   # v2: Wasserzeichen aus
 base = base * (1 - ea[..., None]) + np.array(GREEN) * ea[..., None]
 # ---------- Feuerwerk ----------
 def burst(d, cx, cy, R, col, n, seed, droop=.30, width=2):
@@ -45,17 +45,14 @@ def burst(d, cx, cy, R, col, n, seed, droop=.30, width=2):
             d.point((x + rng.normal(0, 10), y + rng.uniform(8, 60)), fill=tuple(int(q * .7) for q in col))
 LG, WH = (150, 255, 175), (235, 248, 240)
 lay = Image.new('RGB', (W, H), 0); d = ImageDraw.Draw(lay)
-burst(d, 520, 190, 160, GREEN, 170, 1)
-burst(d, 800, 250, 280, LG, 230, 2, droop=.42)
-burst(d, 1000, 75, 145, WH, 120, 3)
-burst(d, 55, 640, 170, WH, 140, 4)
-burst(d, 1010, 690, 200, GREEN, 170, 5)
+burst(d, 790, 260, 250, GREEN, 140, 2, droop=.40)
+burst(d, 1000, 80, 120, WH, 80, 3)
 rng = np.random.default_rng(9)
-for _ in range(240):
-    x, y = rng.uniform(0, W), rng.uniform(0, H * .85); c = GREEN if rng.random() < .6 else WH; v = rng.uniform(.3, .85)
-    d.line([(x, y), (x + rng.normal(0, .6), y + rng.uniform(3, 9))], fill=tuple(int(q * v) for q in c), width=2)
+for _ in range(60):
+    x, y = rng.uniform(450, W), rng.uniform(0, H * .6); c = GREEN if rng.random() < .6 else WH; v = rng.uniform(.25, .6)
+    d.line([(x, y), (x + rng.normal(0, .6), y + rng.uniform(3, 8))], fill=tuple(int(q * v) for q in c), width=2)
 a = np.asarray(lay, np.float32)
-glow = a + 1.3 * np.asarray(lay.filter(ImageFilter.GaussianBlur(4)), np.float32) + .9 * np.asarray(lay.filter(ImageFilter.GaussianBlur(16)), np.float32) + .7 * np.asarray(lay.filter(ImageFilter.GaussianBlur(50)), np.float32)
+glow = a + 1.3 * np.asarray(lay.filter(ImageFilter.GaussianBlur(4)), np.float32) + .9 * np.asarray(lay.filter(ImageFilter.GaussianBlur(16)), np.float32) + .35 * np.asarray(lay.filter(ImageFilter.GaussianBlur(50)), np.float32)
 out = 255 - (255 - np.clip(base, 0, 255)) * (1 - np.clip(glow, 0, 255) / 255)
 canvas = Image.fromarray(out.astype(np.uint8)).convert('RGBA')
 # ---------- Text ----------
@@ -66,7 +63,7 @@ def text(c, xy, s, f, fill, track=0.0, shadow=.6, glow=None):
     sh = Image.new('RGBA', c.size, (0, 0, 0, 0)); sh.putalpha(al.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * shadow)))
     c.alpha_composite(sh, (0, 4))
     if glow:
-        gl = Image.new('RGBA', c.size, glow + (0,)); gl.putalpha(al.filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * .45))); c.alpha_composite(gl)
+        gl = Image.new('RGBA', c.size, glow + (0,)); gl.putalpha(al.filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * .22))); c.alpha_composite(gl)
     c.alpha_composite(lay); return x
 WHITE, CREAM = (255, 255, 255, 255), (244, 244, 238, 255)
 X = 85
@@ -87,7 +84,7 @@ def bubbles(cx, cy):
     di.rounded_rectangle([cx - 32, cy - 22, cx + 10, cy + 6], 8, outline=G, width=S); di.line([(cx - 24, cy + 6), (cx - 28, cy + 16), (cx - 16, cy + 6)], fill=G, width=S)
     di.rounded_rectangle([cx - 8, cy - 6, cx + 32, cy + 20], 8, outline=G, width=S); di.line([(cx + 24, cy + 20), (cx + 28, cy + 30), (cx + 16, cy + 20)], fill=G, width=S)
 heart(X + 28, 1100, 1.5); browser(X + 300, 1100); bubbles(X + 590, 1100)
-gi = Image.new('RGBA', (W, H), GREEN + (0,)); gi.putalpha(ic.getchannel('A').filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .5)))
+gi = Image.new('RGBA', (W, H), GREEN + (0,)); gi.putalpha(ic.getchannel('A').filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .0)))
 canvas.alpha_composite(gi); canvas.alpha_composite(ic)
 fr, fs = font(26, 400, 14), font(26, 650, 14)
 for xx_, l1, l2 in [(X + 82, 'Für euer', 'Vertrauen'), (X + 345, 'für jedes', 'Projekt'), (X + 635, 'für die gute', 'Zusammenarbeit')]:
@@ -99,6 +96,6 @@ dh.polygon([(cx + 16 * np.sin(q) ** 3 * s, cy - (13 * np.cos(q) - 5 * np.cos(2 *
 # ---------- Logo ----------
 lg = Image.open('dl/dfa-logo-transparent.png'); lw = 300; lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
 gl = Image.new('RGBA', (lg.width + 120, lg.height + 120), GREEN + (0,)); al = Image.new('L', gl.size, 0); al.paste(lg.getchannel('A'), (60, 60))
-gl.putalpha(al.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .35))); canvas.alpha_composite(gl, (X - 60, 70 - 60)); canvas.alpha_composite(lg, (X, 70))
+gl.putalpha(al.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .15))); canvas.alpha_composite(gl, (X - 60, 70 - 60)); canvas.alpha_composite(lg, (X, 70))
 canvas.convert('RGB').save('DFA_Neujahr_2027_4x5.jpg', quality=95, subsampling=0)
 print('ok')
