@@ -28,7 +28,8 @@ def finish(crop, W, H, top_dark):
 # --- Schrift ---
 U.S_WHITE, U.S_YELLOW = int(90 * SC), int(134 * SC)
 U.FW, U.FY = U.lade_schriften('original')
-U.GLOW[True] = (U.ACCENTS['hellblau']['glow'], U.GLOW[True][1]); U.GRAD[True] = U.ACCENTS['hellblau']['grad']
+GOLD = dict(glow=(236, 186, 96), grad=[(255, 246, 214), (232, 190, 105), (176, 128, 52)])   # Messing-Gold wie der KoiSora-Schriftzug
+U.GLOW[True] = (GOLD['glow'], [(6, 0.55), (18, 0.45), (45, 0.32)]); U.GRAD[True] = GOLD['grad']
 def _mask(text, yellow):
     f = U.FY if yellow else U.FW; track = (U.TRACK_YELLOW if yellow else U.TRACK_WHITE) * f.size
     xs, px = [], 0.0
@@ -59,11 +60,15 @@ def sig(canvas, text, base):
     canvas.alpha_composite(sh, (x0, y0 + 3))
     fill = Image.new('RGBA', m.size, (255, 250, 240, 0)); fill.putalpha(m.point(lambda v: int(v * .95)))
     canvas.alpha_composite(fill, (x0, y0))
+def sig2(canvas, text, base):
+    fw = U.FW; f = ImageFont.truetype('../ku/fonts/Montserrat[wght].ttf', int(60 * SC)); f.set_variation_by_axes([780]); U.FW = f
+    a = U.glow_sprite(text, False); U.FW = fw
+    canvas.alpha_composite(a['img'], (int((canvas.width - a['width']) / 2 - U.PAD), int(base - a['asc'] - U.PAD)))
 def make(crop, W, H, y1, top_dark, out):
     c = finish(crop, W, H, top_dark)
     line(c, 'Danke für das Jahr', '2026', y1)
     line(c, 'Frohes neues Jahr', '2027', y1 + int(175 * SC))
-    sig(c, 'wünscht euch das KoiSora-Team', y1 + int(260 * SC))
+    sig2(c, 'wünscht euch das KoiSora-Team', y1 + int(290 * SC))
     c.convert('RGB').save(out, quality=95, subsampling=0)
 h, w = img.shape[:2]
 # Feed 4:5
