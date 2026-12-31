@@ -83,12 +83,20 @@ def browser(cx, cy):
 def bubbles(cx, cy):
     di.rounded_rectangle([cx - 32, cy - 22, cx + 10, cy + 6], 8, outline=G, width=S); di.line([(cx - 24, cy + 6), (cx - 28, cy + 16), (cx - 16, cy + 6)], fill=G, width=S)
     di.rounded_rectangle([cx - 8, cy - 6, cx + 32, cy + 20], 8, outline=G, width=S); di.line([(cx + 24, cy + 20), (cx + 28, cy + 30), (cx + 16, cy + 20)], fill=G, width=S)
-heart(X + 28, 1100, 1.5); browser(X + 300, 1100); bubbles(X + 590, 1100)
+fr, fs = font(26, 400, 14), font(26, 650, 14)
+items = [(heart, 'Für euer', 'Vertrauen'), (browser, 'für jedes', 'Projekt'), (bubbles, 'für die gute', 'Zusammenarbeit')]
+IW, IG, GAP = 64, 16, 58          # Icon-Breite, Icon-Text-Abstand, gleicher Abstand zwischen den drei Punkten
+tw = [max(sum(fr.getlength(c) for c in l1), sum(fs.getlength(c) for c in l2)) for _, l1, l2 in items]
+xs, xc = [], X
+for w_ in tw: xs.append(xc); xc += IW + IG + w_ + GAP
+for (fn, l1, l2), x_ in zip(items, xs):
+    if fn is heart: heart(x_ + IW / 2, 1100, 1.8)
+    else: fn(x_ + IW / 2, 1100)
 gi = Image.new('RGBA', (W, H), GREEN + (0,)); gi.putalpha(ic.getchannel('A').filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .0)))
 canvas.alpha_composite(gi); canvas.alpha_composite(ic)
-fr, fs = font(26, 400, 14), font(26, 650, 14)
-for xx_, l1, l2 in [(X + 82, 'Für euer', 'Vertrauen'), (X + 345, 'für jedes', 'Projekt'), (X + 635, 'für die gute', 'Zusammenarbeit')]:
-    text(canvas, (xx_, 1070), l1, fr, (236, 240, 236, 240)); text(canvas, (xx_, 1102), l2, fs, WHITE)
+for (fn, l1, l2), x_ in zip(items, xs):
+    text(canvas, (x_ + IW + IG, 1070), l1, fr, (236, 240, 236, 240)); text(canvas, (x_ + IW + IG, 1102), l2, fs, WHITE)
+print('Positionen', [round(v) for v in xs], 'Ende', round(xc - GAP))
 text(canvas, (X, 1185), 'Wir freuen uns auf 2027 mit euch.', font(26, 400, 14), (236, 240, 236, 240))
 x = text(canvas, (X, 1240), 'Euer DFA Technology Team', font(26, 650, 14), WHITE)
 hz = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dh = ImageDraw.Draw(hz); t = np.linspace(0, 2 * np.pi, 80); cx, cy, s = x + 22, 1254, .62
