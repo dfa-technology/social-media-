@@ -44,10 +44,26 @@ def line(canvas, white, year, base):
     tw = a['width'] + gap + b['width']; x0 = (canvas.width - tw) / 2
     canvas.alpha_composite(a['img'], (int(x0 - U.PAD), int(base - a['asc'] - U.PAD)))
     canvas.alpha_composite(b['img'], (int(x0 + a['width'] + gap - U.PAD), int(base - b['asc'] - U.PAD)))
+def sig(canvas, text, base):
+    f = ImageFont.truetype('../ku/fonts/Montserrat[wght].ttf', int(46 * SC)); f.set_variation_by_axes([560])
+    ss = 2; tr = 0.04 * f.size
+    w = sum(f.getlength(ch) + tr for ch in text) - tr
+    lay = Image.new('L', (int(w * ss) + 40, int(f.size * 1.6 * ss)), 0)
+    fb = ImageFont.truetype('../ku/fonts/Montserrat[wght].ttf', int(46 * SC) * ss); fb.set_variation_by_axes([560])
+    d = ImageDraw.Draw(lay); x = 20
+    for ch in text: d.text((x, 0), ch, font=fb, fill=255); x += fb.getlength(ch) + tr * ss
+    m = lay.resize((lay.width // ss, lay.height // ss), Image.LANCZOS)
+    from PIL import ImageFilter
+    x0 = int((canvas.width - w) / 2) - 10; y0 = int(base - f.getmetrics()[0])
+    sh = Image.new('RGBA', m.size, (0, 0, 0, 0)); sh.putalpha(m.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * .75)))
+    canvas.alpha_composite(sh, (x0, y0 + 3))
+    fill = Image.new('RGBA', m.size, (255, 250, 240, 0)); fill.putalpha(m.point(lambda v: int(v * .95)))
+    canvas.alpha_composite(fill, (x0, y0))
 def make(crop, W, H, y1, top_dark, out):
     c = finish(crop, W, H, top_dark)
     line(c, 'Danke für das Jahr', '2026', y1)
-    line(c, 'Frohes neues Jahr', '2027', y1 + int(118 * SC))
+    line(c, 'Frohes neues Jahr', '2027', y1 + int(175 * SC))
+    sig(c, 'wünscht euch das KoiSora-Team', y1 + int(260 * SC))
     c.convert('RGB').save(out, quality=95, subsampling=0)
 h, w = img.shape[:2]
 # Feed 4:5
